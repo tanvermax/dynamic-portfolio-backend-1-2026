@@ -1,19 +1,17 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderRoute = void 0;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const express_1 = require("express");
 const Order_controller_1 = require("./Order.controller");
-const cheakAuth_1 = require("../../middleware/cheakAuth");
-const user_interface_1 = require("../user/user.interface");
 const router = (0, express_1.Router)();
-router.get("/", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), Order_controller_1.OrderController.getAllOrder);
-router.patch("/:id", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), Order_controller_1.OrderController.updateOrderStatus);
-router.patch("/orderconfirm/:id", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), Order_controller_1.OrderController.confirmOrder);
-router.patch("/orderconfirmnonuser/:id", Order_controller_1.OrderController.confirmOrdernonloguser);
-router.delete("/:id", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), Order_controller_1.OrderController.deleteOrder);
-router.get("/admin/dashboard-stats", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN), // আপনার প্রোজেক্টের Role অনুযায়ী পাস করবেন
-Order_controller_1.OrderController.getAdminDashboardStats);
-router.get("/admin", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), Order_controller_1.OrderController.getAllAdminOrder);
-router.patch("/admin/:id", Order_controller_1.OrderController.confirmAdminOrdernonloguser);
+// ১. নতুন অর্ডার তৈরি করার এন্ডপয়েন্ট (POST)
+router.post("/create-order", Order_controller_1.OrderController.createOrder);
+// ২. সব অর্ডারের লিস্ট দেখার এন্ডপয়েন্ট (GET)
+router.get("/", Order_controller_1.OrderController.getAllOrders);
+// ৩. নির্দিষ্ট একটি অর্ডারের ডিটেইলস দেখার এন্ডপয়েন্ট (GET)
+router.get("/:id", Order_controller_1.OrderController.getSingleOrder);
+// ৪. অর্ডারের কোনো তথ্য বা স্ট্যাটাস (যেমন Shipped/Completed) আপডেট করার এন্ডপয়েন্ট (PATCH/PUT)
+router.patch("/:id", Order_controller_1.OrderController.updateOrder);
+// ৫. সিস্টেম থেকে কোনো অর্ডার মুছে ফেলার এন্ডপয়েন্ট (DELETE)
+router.delete("/:id", Order_controller_1.OrderController.deleteOrder);
 exports.OrderRoute = router;

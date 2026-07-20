@@ -8,131 +8,113 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __importDefault = (this && this.__importDefault) || function (mod) {
-    return (mod && mod.__esModule) ? mod : { "default": mod };
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderController = void 0;
-const catchAsync_1 = require("../../utils/catchAsync");
-const sendresponse_1 = require("../../utils/sendresponse");
 const order_service_1 = require("./order.service");
-const AppError_1 = __importDefault(require("../../errorHelper/AppError"));
-const getAllOrder = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const decodedToken = req.user;
-    const query = req.query;
-    // console.log("query from controller", query)
-    const result = yield order_service_1.OrderService.getAllOrder(query, decodedToken.userId);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 201,
-        message: "User order retrive successfully",
-        success: true,
-        data: result.data,
-        meta: result.meta
-    });
-}));
-const updateOrderStatus = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const id = req.params.id;
-    // const productId = req.query;
-    const { productId, quantity } = req.body;
-    console.log("query from controller", productId);
-    console.log("quantity", quantity);
-    console.log("id", id);
-    if (!productId) {
-        throw new AppError_1.default(400, "Invalid productId ");
+const http_status_codes_1 = require("http-status-codes");
+const createOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const orderData = req.body;
+        const result = yield order_service_1.OrderService.createOrderIntoDB(orderData);
+        res.status(http_status_codes_1.StatusCodes.CREATED).json({
+            success: true,
+            statusCode: http_status_codes_1.StatusCodes.CREATED,
+            message: "অর্ডারটি সফলভাবে সম্পন্ন হয়েছে!",
+            data: result,
+        });
     }
-    if (typeof quantity !== "number") {
-        throw new AppError_1.default(400, "Invalid body parameters");
+    catch (error) {
+        next(error);
     }
-    const result = yield order_service_1.OrderService.updateOrder(id, quantity, productId);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 202,
-        message: "Order data updated !",
-        success: true,
-        data: result.data,
-    });
-}));
-const confirmOrder = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const id = req.params.id;
-    // eslint-disable-next-line no-unsafe-optional-chaining
-    const updatedData = req.body;
-    if (!updatedData) {
-        throw new AppError_1.default(400, "updatedData is missing from request body");
+});
+const getAllOrders = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const result = yield order_service_1.OrderService.getAllOrdersFromDB();
+        res.status(http_status_codes_1.StatusCodes.OK).json({
+            success: true,
+            statusCode: http_status_codes_1.StatusCodes.OK,
+            message: "সব অর্ডার সফলভাবে আনা হয়েছে",
+            data: result,
+        });
     }
-    const { name, phone, address, shippingArea, grandTotal } = updatedData;
-    const result = yield order_service_1.OrderService.ConfirmOrder(id, updatedData);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 202,
-        message: "Order shipped Sucessfully",
-        success: true,
-        data: result,
-    });
-}));
-const confirmOrdernonloguser = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const updatedData = req.body;
-    if (!updatedData) {
-        throw new AppError_1.default(400, "Order data is missing");
+    catch (error) {
+        next(error);
     }
-    const result = yield order_service_1.OrderService.ConfirmOrdernonuser(updatedData);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 202,
-        message: "Guest Order created successfully",
-        success: true,
-        data: result,
-    });
-}));
-const deleteOrder = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const decodedToken = req.user;
-    const orderId = req.params.id; // This is the ID from the URL
-    const { productId } = req.body || {}; // Default to empty object if body is missing
-    if (!orderId || orderId === "undefined") {
-        throw new AppError_1.default(400, "Order ID is missing in URL");
+});
+const getSingleOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { id } = req.params;
+        const result = yield order_service_1.OrderService.getSingleOrderFromDB(id);
+        if (!result) {
+            res.status(http_status_codes_1.StatusCodes.NOT_FOUND).json({
+                success: false,
+                statusCode: http_status_codes_1.StatusCodes.NOT_FOUND,
+                message: "অর্ডারটি পাওয়া যায়নি",
+            });
+            return;
+        }
+        res.status(http_status_codes_1.StatusCodes.OK).json({
+            success: true,
+            statusCode: http_status_codes_1.StatusCodes.OK,
+            message: "নির্দিষ্ট অর্ডারের বিবরণী সফলভাবে আনা হয়েছে",
+            data: result,
+        });
     }
-    // Call service - pass the productId if you are trying to remove a specific item 
-    // from an order, or just the orderId if you are deleting the whole order.
-    const result = yield order_service_1.OrderService.DeleteOrder(orderId, decodedToken.userId, productId);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 202,
-        message: "Order Delete successfully",
-        success: true,
-        data: result,
-    });
-}));
-const confirmAdminOrdernonloguser = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const { id } = req.params;
-    const body = req.body || {};
-    const { status, trackingId, courierName } = body;
-    if (!status || !trackingId || !courierName) {
-        throw new AppError_1.default(400, "Status, Tracking ID, and Courier Name are required");
+    catch (error) {
+        next(error);
     }
-    const result = yield order_service_1.OrderService.ConfirmAdminOrder(id, status, trackingId, courierName);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 200,
-        success: true,
-        message: "Order updated and shipped successfully",
-        data: result,
-    });
-}));
-const getAllAdminOrder = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const query = req.query;
-    // console.log("query from controller", query)
-    const result = yield order_service_1.OrderService.getAllOrderForAdmin(query);
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 200, // Standard GET success code
-        message: "All orders retrieved successfully for admin",
-        success: true,
-        data: result.data,
-        meta: result.meta
-    });
-}));
-const getAdminDashboardStats = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield order_service_1.OrderService.getAdminDashboardStats();
-    (0, sendresponse_1.sendResponse)(res, {
-        statusCode: 200,
-        success: true,
-        message: "Admin dashboard analytical data retrieved successfully",
-        data: result,
-    });
-}));
+});
+const updateOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { id } = req.params;
+        const updatedData = req.body;
+        const result = yield order_service_1.OrderService.updateOrderInDB(id, updatedData);
+        if (!result) {
+            res.status(http_status_codes_1.StatusCodes.NOT_FOUND).json({
+                success: false,
+                statusCode: http_status_codes_1.StatusCodes.NOT_FOUND,
+                message: "আপডেট করার জন্য অর্ডারটি পাওয়া যায়নি",
+            });
+            return;
+        }
+        res.status(http_status_codes_1.StatusCodes.OK).json({
+            success: true,
+            statusCode: http_status_codes_1.StatusCodes.OK,
+            message: "অর্ডারটি সফলভাবে আপডেট করা হয়েছে",
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+});
+const deleteOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { id } = req.params;
+        const result = yield order_service_1.OrderService.deleteOrderFromDB(id);
+        if (!result) {
+            res.status(http_status_codes_1.StatusCodes.NOT_FOUND).json({
+                success: false,
+                statusCode: http_status_codes_1.StatusCodes.NOT_FOUND,
+                message: "ডিলিট করার জন্য অর্ডারটি পাওয়া যায়নি",
+            });
+            return;
+        }
+        res.status(http_status_codes_1.StatusCodes.OK).json({
+            success: true,
+            statusCode: http_status_codes_1.StatusCodes.OK,
+            message: "অর্ডারটি সফলভাবে ডিলিট করা হয়েছে",
+            data: result,
+        });
+    }
+    catch (error) {
+        next(error);
+    }
+});
 exports.OrderController = {
-    deleteOrder, getAllOrder, getAdminDashboardStats, getAllAdminOrder, confirmAdminOrdernonloguser, updateOrderStatus, confirmOrder, confirmOrdernonloguser
+    createOrder,
+    getAllOrders,
+    getSingleOrder,
+    updateOrder,
+    deleteOrder,
 };

@@ -152,11 +152,11 @@ const addToCartIntoDB = async (payload: { productId: string; quantity: number },
         cart.orderedItems[itemIndex].quantity += quantity;
     } else {
         // নতুন প্রোডাক্ট হলে পুশ করা হচ্ছে
-        cart.orderedItems.push({ 
-            product: productId, 
-            quantity, 
-            price: itemPrice 
-        });
+        // cart.orderedItems.push({ 
+        //     product: productId, 
+        //     quantity, 
+        //     price: itemPrice 
+        // });
     }
 
     // ৬. কার্টের টোটাল প্রাইস আবার হিসাব করা
