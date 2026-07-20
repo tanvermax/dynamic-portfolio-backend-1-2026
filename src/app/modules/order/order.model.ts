@@ -9,7 +9,8 @@ const orderSchema = new Schema<TOrder>({
       _id:false,
       product: { type: String, ref: 'Alldata', required: true },
       quantity: { type: Number, required: true },
-      price: { type: Number, required: true }
+      price: { type: Number, required: true },
+      size: { type: String }
     }
   ],
   totalPrice: { type: Number, required: true },

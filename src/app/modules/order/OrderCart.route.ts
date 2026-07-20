@@ -1,27 +1,21 @@
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-import { Router } from 'express';
-import { OrderController } from './Order.controller';
-import { cheakAuth } from '../../middleware/cheakAuth';
-import { Role } from '../user/user.interface';
-
-
+import { Router } from "express";
+import { OrderController } from "./Order.controller";
 
 const router = Router();
 
+// ১. নতুন অর্ডার তৈরি করার এন্ডপয়েন্ট (POST)
+router.post("/create-order", OrderController.createOrder);
 
-router.get("/",cheakAuth(...Object.values(Role)), OrderController.getAllOrder)
-router.patch("/:id",cheakAuth(...Object.values(Role)),OrderController.updateOrderStatus)
-router.patch("/orderconfirm/:id",cheakAuth(...Object.values(Role)),OrderController.confirmOrder)
-router.patch("/orderconfirmnonuser/:id", OrderController.confirmOrdernonloguser)
-router.delete("/:id",cheakAuth(...Object.values(Role)), OrderController.deleteOrder)
-router.get(
-    "/admin/dashboard-stats", 
-    cheakAuth(Role.ADMIN), // আপনার প্রোজেক্টের Role অনুযায়ী পাস করবেন
-    OrderController.getAdminDashboardStats
-);
+// ২. সব অর্ডারের লিস্ট দেখার এন্ডপয়েন্ট (GET)
+router.get("/", OrderController.getAllOrders);
 
+// ৩. নির্দিষ্ট একটি অর্ডারের ডিটেইলস দেখার এন্ডপয়েন্ট (GET)
+router.get("/:id", OrderController.getSingleOrder);
 
-router.get("/admin",cheakAuth(...Object.values(Role)), OrderController.getAllAdminOrder)
-router.patch("/admin/:id", OrderController.confirmAdminOrdernonloguser)
+// ৪. অর্ডারের কোনো তথ্য বা স্ট্যাটাস (যেমন Shipped/Completed) আপডেট করার এন্ডপয়েন্ট (PATCH/PUT)
+router.patch("/:id", OrderController.updateOrder);
 
-export const OrderRoute = router
+// ৫. সিস্টেম থেকে কোনো অর্ডার মুছে ফেলার এন্ডপয়েন্ট (DELETE)
+router.delete("/:id", OrderController.deleteOrder);
+
+export const OrderRoute = router;

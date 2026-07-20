@@ -13,8 +13,8 @@ app.use(express.urlencoded({ extended: true }));
 
 // ১. অনুমোদিত অরিজিনগুলোর লিস্ট (Live + Local)
 const allowedOrigins = [
-  "http://jcstradingbd.com",
-  "https://jcstradingbd.com",
+  "http://ekdaam.com",
+  "https://ekdaam.com",
   "http://localhost:5000",
   "http://localhost:3000",
 ];
@@ -63,7 +63,7 @@ app.use("/api/v1", router);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
-    message: "Welcome to jcs trading Database backend system",
+    message: "Welcome to ekdaam Database backend system",
   });
 });
 
