@@ -1,56 +1,58 @@
-import httpStatus from 'http-status-codes';
-import { IAuthProvider, IUser } from "./user.interface";
+import httpStatus from "http-status-codes";
+import bcryptjs from "bcryptjs";
+import AppError from "../../errorHelper/AppError";
+import { IAuthProvider, IUser, Role } from "./user.interface";
 import { User } from "./user.model";
-import bcryptjs from "bcryptjs"
-import AppError from '../../errorHelper/AppError';
 
 const createUser = async (payload: Partial<IUser>) => {
+  const { email, password, role, ...rest } = payload;
 
+  const isUserExist = await User.findOne({ email });
+  if (isUserExist) {
+    throw new AppError(httpStatus.BAD_REQUEST, "User with this email already exists!");
+  }
 
+  if (!password) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Password is required for registration");
+  }
 
-    try {
-        const { email, password, ...rest } = payload;
+  // Hash Password
+  const hashedPassword = await bcryptjs.hash(password, 10);
 
-        console.log("USER :", payload)
+  // Default credentials auth provider
+  const authProvider: IAuthProvider = {
+    provider: "creadentials",
+    providerId: email as string,
+  };
 
+  // If role is passed from frontend, use it; otherwise default to USER
+  const userRole = role ? role : Role.USER;
 
+  const newUser = await User.create({
+    email,
+    password: hashedPassword,
+    role: userRole,
+    isVerified: true,
+    auths: [authProvider],
+    ...rest,
+  });
 
+  // Exclude password from returned document
+  const userResponse = newUser.toObject();
+  delete userResponse.password;
 
-        const isUserExit = await User.findOne({ email });
-
-        if (isUserExit) {
-            throw new AppError(httpStatus.BAD_REQUEST, "User alredy exit in")
-        }
-
-        const hashpassword = await bcryptjs.hash(password as string, 10);
-
-        const authprovider: IAuthProvider = { provider: "creadentials", providerId: email as string };
-
-
-        const user = await User.create([
-            {
-                email,
-                password: hashpassword,
-                auths: [authprovider],
-                ...rest,
-            }
-        ])
-
-        return user;
-
-
-    } catch (error) {
-        console.log(error)
-    }
-}
+  return userResponse;
+};
 
 const getMe = async (userId: string) => {
-    const user = await User.findById(userId).select("-password");
-    return {
-        data: user
-    }
+  const user = await User.findById(userId).select("-password");
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "User profile not found");
+  }
+  return user;
 };
 
 export const userService = {
-    createUser, getMe
-}
+  createUser,
+  getMe,
+};

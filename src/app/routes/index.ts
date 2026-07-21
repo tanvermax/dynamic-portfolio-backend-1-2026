@@ -1,6 +1,8 @@
 import { OrderRoute } from './../modules/order/OrderCart.route';
 import { Router } from "express"
 import { UserRoutes } from "../modules/user/user.route";
+import { TrouserRoute } from '../modules/product/trouser/trouser.route';
+import { AuthRoute } from '../modules/auth/auth.routs';
 
 export const router = Router();
 
@@ -13,10 +15,10 @@ const moduleRoutes = [
     //     path: "/agent",
     //     route: AgentRouter
     // },
-    // {
-    //     path: "/auth",
-    //     route: AuthRoute
-    // },
+    {
+        path: "/auth",
+        route: AuthRoute
+    },
     // {
     //     path: "/transaction",
     //     route: TransactionRoute
@@ -25,10 +27,10 @@ const moduleRoutes = [
     //     path: "/admin",
     //     route: AdminRouter
     // },
-    // {
-    //     path: "/product",
-    //     route: ProductRoute
-    // },
+    {
+    path: "/trouser",
+    route: TrouserRoute, // 👈 Registered Trouser API Route
+  },
     // {
     //     path: "/alldata",
     //     route: AlldataRoute
