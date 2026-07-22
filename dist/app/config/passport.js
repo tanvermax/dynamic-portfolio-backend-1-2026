@@ -20,37 +20,34 @@ const passport_local_1 = require("passport-local");
 const user_interface_1 = require("../modules/user/user.interface");
 const user_model_1 = require("../modules/user/user.model");
 const env_1 = require("./env");
+// config/passport.ts বা আপনার passport ফাইলে
 passport_1.default.use(new passport_local_1.Strategy({
     usernameField: "email",
     passwordField: "password"
 }, (email, password, done) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const isUserExist = yield user_model_1.User.findOne({ email });
-        // if (!isUserExist) {
-        //     return done(null, false, { message: "User does not exist" })
-        // }
+        const isUserExist = yield user_model_1.User.findOne({ email }).select("+password");
+        // ✅ ১. ইউজার না থাকলে সঠিকভাবে বার্তা পাঠান
         if (!isUserExist) {
-            return done("User does not exist");
+            return done(null, false, { message: "User does not exist" });
         }
-        if (!isUserExist.isVerified) {
-            // throw new AppError(httpStatus.BAD_REQUEST, "User is not verified")
-            return done("User is not verified");
-        }
+        // ✅ ২. ইউজার ভেরিফাইড না হলে
+        // ✅ ৩. ইউজার ব্লক বা ইনঅ্যাক্টিভ হলে
         if (isUserExist.isActive === user_interface_1.IsActive.BLOCKED || isUserExist.isActive === user_interface_1.IsActive.INACTIVE) {
-            // throw new AppError(httpStatus.BAD_REQUEST, `User is ${isUserExist.isActive}`)
-            return done(`User is ${isUserExist.isActive}`);
+            return done(null, false, { message: `User account is ${isUserExist.isActive.toLowerCase()}` });
         }
+        // ✅ ৪. ইউজার ডিলিটেড হলে
         if (isUserExist.isDeleted) {
-            // throw new AppError(httpStatus.BAD_REQUEST, "User is deleted")
-            return done("User is deleted");
+            return done(null, false, { message: "User account is deleted" });
         }
-        const isGoogleAuthenticated = isUserExist.auths.some(providerObjects => providerObjects.provider == "google");
+        // ✅ ৫. গুগল লগইন বনাম পাসওয়ার্ড চেক
+        const isGoogleAuthenticated = isUserExist.auths.some(providerObjects => providerObjects.provider === "google");
         if (isGoogleAuthenticated && !isUserExist.password) {
-            return done(null, false, { message: "You have authenticated through Google. So if you want to login with credentials, then at first login with google and set a password for your Gmail and then you can login with email and password." });
+            return done(null, false, {
+                message: "You have authenticated through Google. Please log in with Google."
+            });
         }
-        // if (isGoogleAuthenticated) {
-        //     return done("You have authenticated through Google. So if you want to login with credentials, then at first login with google and set a password for your Gmail and then you can login with email and password.")
-        // }
+        // ✅ ৬. পাসওয়ার্ড ম্যাচ করা
         const isPasswordMatched = yield bcryptjs_1.default.compare(password, isUserExist.password);
         if (!isPasswordMatched) {
             return done(null, false, { message: "Password does not match" });
@@ -58,8 +55,8 @@ passport_1.default.use(new passport_local_1.Strategy({
         return done(null, isUserExist);
     }
     catch (error) {
-        console.log(error);
-        done(error);
+        console.log("Passport Strategy Error:", error);
+        return done(error);
     }
 })));
 passport_1.default.use(new passport_google_oauth20_1.Strategy({

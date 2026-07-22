@@ -4,6 +4,8 @@ exports.router = void 0;
 const OrderCart_route_1 = require("./../modules/order/OrderCart.route");
 const express_1 = require("express");
 const user_route_1 = require("../modules/user/user.route");
+const trouser_route_1 = require("../modules/product/trouser/trouser.route");
+const auth_routs_1 = require("../modules/auth/auth.routs");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -14,10 +16,10 @@ const moduleRoutes = [
     //     path: "/agent",
     //     route: AgentRouter
     // },
-    // {
-    //     path: "/auth",
-    //     route: AuthRoute
-    // },
+    {
+        path: "/auth",
+        route: auth_routs_1.AuthRoute
+    },
     // {
     //     path: "/transaction",
     //     route: TransactionRoute
@@ -26,10 +28,10 @@ const moduleRoutes = [
     //     path: "/admin",
     //     route: AdminRouter
     // },
-    // {
-    //     path: "/product",
-    //     route: ProductRoute
-    // },
+    {
+        path: "/trouser",
+        route: trouser_route_1.TrouserRoute, // 👈 Registered Trouser API Route
+    },
     // {
     //     path: "/alldata",
     //     route: AlldataRoute

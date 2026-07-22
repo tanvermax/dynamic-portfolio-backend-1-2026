@@ -35,12 +35,12 @@ const createTrouser = catchAsync(
 // ✅ ঠিক করা getAllTrousers
 const getAllTrousers = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    console.log("📡 GET /trouser called");
-    console.log("📋 Query params:", req.query);
+    // console.log("📡 GET /trouser called");
+    // console.log("📋 Query params:", req.query);
     
     const result = await trouserService.getAllTrousers(req.query as Record<string, string>);
 
-    console.log(`✅ Found ${result.meta.total} trousers`);
+    // console.log(`✅ Found ${result.meta.total} trousers`);
 
     sendResponse(res, {
       statusCode: 200,

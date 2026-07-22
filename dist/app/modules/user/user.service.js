@@ -25,34 +25,42 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.userService = void 0;
 const http_status_codes_1 = __importDefault(require("http-status-codes"));
-const user_model_1 = require("./user.model");
 const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const AppError_1 = __importDefault(require("../../errorHelper/AppError"));
+const user_interface_1 = require("./user.interface");
+const user_model_1 = require("./user.model");
 const createUser = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const { email, password } = payload, rest = __rest(payload, ["email", "password"]);
-        console.log("USER :", payload);
-        const isUserExit = yield user_model_1.User.findOne({ email });
-        if (isUserExit) {
-            throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "User alredy exit in");
-        }
-        const hashpassword = yield bcryptjs_1.default.hash(password, 10);
-        const authprovider = { provider: "creadentials", providerId: email };
-        const user = yield user_model_1.User.create([
-            Object.assign({ email, password: hashpassword, auths: [authprovider] }, rest)
-        ]);
-        return user;
+    const { email, password, role } = payload, rest = __rest(payload, ["email", "password", "role"]);
+    const isUserExist = yield user_model_1.User.findOne({ email });
+    if (isUserExist) {
+        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "User with this email already exists!");
     }
-    catch (error) {
-        console.log(error);
+    if (!password) {
+        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Password is required for registration");
     }
+    // Hash Password
+    const hashedPassword = yield bcryptjs_1.default.hash(password, 10);
+    // Default credentials auth provider
+    const authProvider = {
+        provider: "creadentials",
+        providerId: email,
+    };
+    // If role is passed from frontend, use it; otherwise default to USER
+    const userRole = role ? role : user_interface_1.Role.USER;
+    const newUser = yield user_model_1.User.create(Object.assign({ email, password: hashedPassword, role: userRole, isVerified: true, auths: [authProvider] }, rest));
+    // Exclude password from returned document
+    const userResponse = newUser.toObject();
+    delete userResponse.password;
+    return userResponse;
 });
 const getMe = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     const user = yield user_model_1.User.findById(userId).select("-password");
-    return {
-        data: user
-    };
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User profile not found");
+    }
+    return user;
 });
 exports.userService = {
-    createUser, getMe
+    createUser,
+    getMe,
 };

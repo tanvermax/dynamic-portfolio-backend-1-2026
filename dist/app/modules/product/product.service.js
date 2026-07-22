@@ -136,11 +136,11 @@ const addToCartIntoDB = (payload, userId) => __awaiter(void 0, void 0, void 0, f
     }
     else {
         // নতুন প্রোডাক্ট হলে পুশ করা হচ্ছে
-        cart.orderedItems.push({
-            product: productId,
-            quantity,
-            price: itemPrice
-        });
+        // cart.orderedItems.push({ 
+        //     product: productId, 
+        //     quantity, 
+        //     price: itemPrice 
+        // });
     }
     // ৬. কার্টের টোটাল প্রাইস আবার হিসাব করা
     cart.totalPrice = cart.orderedItems.reduce((total, item) => total + (item.price * item.quantity), 0);

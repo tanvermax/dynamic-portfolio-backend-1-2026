@@ -13,7 +13,7 @@ const authproviderschema = new mongoose_1.Schema({
 const useSchema = new mongoose_1.Schema({
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String },
+    password: { type: String, select: true, required: true },
     // wallet: { type: Number },
     role: {
         type: String,

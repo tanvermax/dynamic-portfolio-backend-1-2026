@@ -5,28 +5,21 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.createUserZodSchema = void 0;
 const zod_1 = __importDefault(require("zod"));
+const user_interface_1 = require("./user.interface");
 exports.createUserZodSchema = zod_1.default.object({
-    name: zod_1.default.string({ error: "name should be string" })
-        .min(2, { error: "minimum 2 charecter" }).max(30, { error: "max 30 charecter" }),
+    name: zod_1.default
+        .string({ message: "Name is required" })
+        .min(2, { message: "Name must be at least 2 characters" })
+        .max(50, { message: "Name cannot exceed 50 characters" }),
     email: zod_1.default
-        .string({ error: "Email is required" })
-        .email({ message: "Invalid email format" }),
+        .string({ message: "Email is required" })
+        .email({ message: "Invalid email address format" }),
     password: zod_1.default
-        .string({ error: "Password is required" })
-        .min(8)
-        .regex(/^(?=(?:.*[^A-Za-z0-9]){2,})(?=.*[A-Z])(?=.*\d).{8,}$/, {
-        message: "Password must be at least 8 characters long, contain 1 uppercase letter, 1 digit, and 2 special characters",
-    }).optional(),
-    role: zod_1.default.string({ error: "role should be here" })
-        .optional(),
-    phone: zod_1.default
-        .string({ error: "Phone number must be string" })
-        .min(11, { message: "Minimum 11 characters" })
-        .regex(/^(?:\+880|880|0)(1[3-9])[0-9]{8}$/, {
-        message: "Invalid Bangladeshi phone number format. Format: +880xxxxxxxxxx or 01xxxxxxxxx",
-    })
-        .optional(),
-    address: zod_1.default
-        .string({ error: "Address must be string" })
-        .optional(),
+        .string({ message: "Password is required" }),
+    role: zod_1.default
+        .nativeEnum(user_interface_1.Role, { message: "Invalid role specified" })
+        .optional()
+        .default(user_interface_1.Role.USER),
+    phone: zod_1.default.number().optional(),
+    address: zod_1.default.string().optional(),
 });
