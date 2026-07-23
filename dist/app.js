@@ -15,10 +15,10 @@ app.use(express_1.default.json());
 app.use(express_1.default.urlencoded({ extended: true }));
 // ১. অনুমোদিত অরিজিনগুলোর লিস্ট (Live + Local)
 const allowedOrigins = [
-    "http://ekdaam.com",
-    "https://ekdaam.com",
     "http://localhost:5000",
     "http://localhost:3000",
+    "http://ekdaam.com",
+    "https://ekdaam.com",
 ];
 // ২. স্ট্যান্ডার্ড CORS মিডলওয়্যার (OPTIONS সহ)
 app.use((0, cors_1.default)({
