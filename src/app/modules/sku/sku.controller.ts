@@ -7,7 +7,7 @@ import { SkuService } from "./sku.service";
 const getAllSku = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
     const query = req.query;
 
-    console.log("query getAllSku from controller", query)
+    // console.log("query getAllSku from controller", query)
 
     const result = await SkuService.getAllSku(query as Record<string, string>);
 

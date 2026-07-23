@@ -32,15 +32,9 @@ const createTrouser = catchAsync(
   }
 );
 
-// ✅ ঠিক করা getAllTrousers
 const getAllTrousers = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
-    // console.log("📡 GET /trouser called");
-    // console.log("📋 Query params:", req.query);
-    
     const result = await trouserService.getAllTrousers(req.query as Record<string, string>);
-
-    // console.log(`✅ Found ${result.meta.total} trousers`);
 
     sendResponse(res, {
       statusCode: 200,
@@ -52,9 +46,24 @@ const getAllTrousers = catchAsync(
   }
 );
 
+// ✅ ID দিয়ে প্রোডাক্ট খুঁজুন (পুরোনো)
 const getTrouserDetails = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const trouser = await trouserService.getTrouserDetails(req.params.id);
+
+    sendResponse(res, {
+      statusCode: 200,
+      message: "Trouser details retrieved successfully",
+      success: true,
+      data: trouser,
+    });
+  }
+);
+
+// ✅ NEW: Slug দিয়ে প্রোডাক্ট খুঁজুন
+const getTrouserBySlug = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const trouser = await trouserService.getTrouserBySlug(req.params.slug);
 
     sendResponse(res, {
       statusCode: 200,
@@ -110,6 +119,7 @@ export const TrouserController = {
   createTrouser,
   getAllTrousers,
   getTrouserDetails,
+  getTrouserBySlug, // ✅ নতুন যোগ
   updateTrouser,
   deleteTrouser,
 };

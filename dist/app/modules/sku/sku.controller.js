@@ -16,7 +16,7 @@ const sku_service_1 = require("./sku.service");
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 const getAllSku = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const query = req.query;
-    console.log("query getAllSku from controller", query);
+    // console.log("query getAllSku from controller", query)
     const result = yield sku_service_1.SkuService.getAllSku(query);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: 200,

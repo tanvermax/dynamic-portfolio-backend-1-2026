@@ -19,15 +19,11 @@ const createTrouser = async (payload: ITrouser) => {
   return trouser;
 };
 
-// ✅ ঠিক করা getAllTrousers
 const getAllTrousers = async (query: Record<string, string>) => {
-  // ✅ শুধুমাত্র valid filter fields নিন
   const { page, limit, search, ...filterQuery } = query;
   
-  // ✅ Build filter
   const filter: any = {};
   
-  // ✅ Search functionality
   if (search) {
     filter.$or = [
       { name: { $regex: search, $options: "i" } },
@@ -35,7 +31,6 @@ const getAllTrousers = async (query: Record<string, string>) => {
     ];
   }
   
-  // ✅ Other filters (if needed)
   if (filterQuery.category) {
     filter.category = filterQuery.category;
   }
@@ -44,12 +39,10 @@ const getAllTrousers = async (query: Record<string, string>) => {
     filter.isActive = filterQuery.isActive === "true";
   }
 
-  // ✅ Pagination
   const pageNum = parseInt(page as string) || 1;
   const limitNum = parseInt(limit as string) || 10;
   const skip = (pageNum - 1) * limitNum;
 
-  // ✅ Get data with pagination
   const trousers = await Trouser.find(filter)
     .sort({ createdAt: -1 })
     .skip(skip)
@@ -68,10 +61,20 @@ const getAllTrousers = async (query: Record<string, string>) => {
   };
 };
 
+// ✅ ID দিয়ে প্রোডাক্ট খুঁজুন
 const getTrouserDetails = async (id: string) => {
   const trouser = await Trouser.findById(id);
   if (!trouser) {
     throw new AppError(httpStatus.NOT_FOUND, "Trouser not found!");
+  }
+  return trouser;
+};
+
+// ✅ NEW: Slug দিয়ে প্রোডাক্ট খুঁজুন
+const getTrouserBySlug = async (slug: string) => {
+  const trouser = await Trouser.findOne({ slug, isActive: true });
+  if (!trouser) {
+    throw new AppError(httpStatus.NOT_FOUND, "Trouser not found with this slug!");
   }
   return trouser;
 };
@@ -125,6 +128,7 @@ export const trouserService = {
   createTrouser,
   getAllTrousers,
   getTrouserDetails,
+  getTrouserBySlug, // ✅ নতুন যোগ
   updateTrouser,
   deleteTrouser,
 };

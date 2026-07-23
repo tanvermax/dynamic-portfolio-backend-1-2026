@@ -41,31 +41,24 @@ const createTrouser = (payload) => __awaiter(void 0, void 0, void 0, function* (
     const trouser = yield trouser_model_1.Trouser.create(payload);
     return trouser;
 });
-// ✅ ঠিক করা getAllTrousers
 const getAllTrousers = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    // ✅ শুধুমাত্র valid filter fields নিন
     const { page, limit, search } = query, filterQuery = __rest(query, ["page", "limit", "search"]);
-    // ✅ Build filter
     const filter = {};
-    // ✅ Search functionality
     if (search) {
         filter.$or = [
             { name: { $regex: search, $options: "i" } },
             { category: { $regex: search, $options: "i" } },
         ];
     }
-    // ✅ Other filters (if needed)
     if (filterQuery.category) {
         filter.category = filterQuery.category;
     }
     if (filterQuery.isActive) {
         filter.isActive = filterQuery.isActive === "true";
     }
-    // ✅ Pagination
     const pageNum = parseInt(page) || 1;
     const limitNum = parseInt(limit) || 10;
     const skip = (pageNum - 1) * limitNum;
-    // ✅ Get data with pagination
     const trousers = yield trouser_model_1.Trouser.find(filter)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -81,10 +74,19 @@ const getAllTrousers = (query) => __awaiter(void 0, void 0, void 0, function* ()
         },
     };
 });
+// ✅ ID দিয়ে প্রোডাক্ট খুঁজুন
 const getTrouserDetails = (id) => __awaiter(void 0, void 0, void 0, function* () {
     const trouser = yield trouser_model_1.Trouser.findById(id);
     if (!trouser) {
         throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Trouser not found!");
+    }
+    return trouser;
+});
+// ✅ NEW: Slug দিয়ে প্রোডাক্ট খুঁজুন
+const getTrouserBySlug = (slug) => __awaiter(void 0, void 0, void 0, function* () {
+    const trouser = yield trouser_model_1.Trouser.findOne({ slug, isActive: true });
+    if (!trouser) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Trouser not found with this slug!");
     }
     return trouser;
 });
@@ -130,6 +132,7 @@ exports.trouserService = {
     createTrouser,
     getAllTrousers,
     getTrouserDetails,
+    getTrouserBySlug, // ✅ নতুন যোগ
     updateTrouser,
     deleteTrouser,
 };

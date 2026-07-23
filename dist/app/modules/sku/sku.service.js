@@ -13,7 +13,7 @@ exports.SkuService = void 0;
 const sku_model_1 = require("./sku.model");
 const getAllSku = (query) => __awaiter(void 0, void 0, void 0, function* () {
     const filter = query;
-    console.log("getAllSku", filter);
+    // console.log("getAllSku", filter)
     const mapped = yield sku_model_1.Skuming.find({});
     const totalProduct = yield sku_model_1.Skuming.countDocuments();
     return {

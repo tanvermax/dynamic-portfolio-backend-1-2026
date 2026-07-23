@@ -31,12 +31,8 @@ const createTrouser = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter
         data: trouser,
     });
 }));
-// ✅ ঠিক করা getAllTrousers
 const getAllTrousers = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    console.log("📡 GET /trouser called");
-    console.log("📋 Query params:", req.query);
     const result = yield trouser_service_1.trouserService.getAllTrousers(req.query);
-    console.log(`✅ Found ${result.meta.total} trousers`);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: 200,
         message: "Trousers retrieved successfully",
@@ -45,8 +41,19 @@ const getAllTrousers = (0, catchAsync_1.catchAsync)((req, res, next) => __awaite
         meta: result.meta,
     });
 }));
+// ✅ ID দিয়ে প্রোডাক্ট খুঁজুন (পুরোনো)
 const getTrouserDetails = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const trouser = yield trouser_service_1.trouserService.getTrouserDetails(req.params.id);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: 200,
+        message: "Trouser details retrieved successfully",
+        success: true,
+        data: trouser,
+    });
+}));
+// ✅ NEW: Slug দিয়ে প্রোডাক্ট খুঁজুন
+const getTrouserBySlug = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const trouser = yield trouser_service_1.trouserService.getTrouserBySlug(req.params.slug);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: 200,
         message: "Trouser details retrieved successfully",
@@ -84,6 +91,7 @@ exports.TrouserController = {
     createTrouser,
     getAllTrousers,
     getTrouserDetails,
+    getTrouserBySlug, // ✅ নতুন যোগ
     updateTrouser,
     deleteTrouser,
 };
