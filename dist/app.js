@@ -53,7 +53,7 @@ app.use((0, cookie_parser_1.default)());
 app.use("/api/v1", routes_1.router);
 app.get("/", (req, res) => {
     res.status(200).json({
-        message: "Welcome to ekdaam Database backend system",
+        message: "Welcome to ekdaam Database version 1 backend system",
     });
 });
 app.use(notFounde_1.default);
