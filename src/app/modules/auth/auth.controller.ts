@@ -58,7 +58,8 @@ const logout = catchAsync(async (req: Request, res: Response, next: NextFunction
     res.clearCookie("accessToken", {
         httpOnly: true,
         secure: true,      
-        sameSite: "none"   
+        sameSite: "none",
+        path: "/",
     })
     res.clearCookie("refreshToken", {
         httpOnly: true,
