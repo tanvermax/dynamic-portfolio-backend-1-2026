@@ -1,13 +1,14 @@
+// order.model.ts
 import { Schema, model } from 'mongoose';
 import { TOrder } from './order.interface';
 
-
 const orderSchema = new Schema<TOrder>({
-  userId: { type: Schema.Types.ObjectId || String, ref: 'User', },
+  userId: { type: Schema.Types.ObjectId, ref: 'User' },
   orderedItems: [
     {
-      _id:false,
-      product: { type: String, ref: 'Alldata', required: true },
+      _id: false,
+      // ⚠️ খেয়াল রাখবেন: আপনার Product Model-এর নাম Mongoose-এ যেভাবে রেজিস্টার্ড (যেমন 'Alldata' বা 'Product') হুবহু সেটাই ref-এ দিতে হবে।
+      product: { type: Schema.Types.ObjectId, ref: 'Trouser', required: true }, 
       quantity: { type: Number, required: true },
       price: { type: Number, required: true },
       size: { type: String }
@@ -24,8 +25,8 @@ const orderSchema = new Schema<TOrder>({
     enum: ['Pending', 'Success', 'Failed'],
     default: 'Pending'
   },
-  trackingId:{type:String},
-  courierName:{type:String},
+  trackingId: { type: String },
+  courierName: { type: String },
   grandTotal: { type: Number },
   transactionId: { type: String },
   shippingAddress: {
@@ -43,6 +44,6 @@ const orderSchema = new Schema<TOrder>({
 
 orderSchema.index({ userId: 1 });
 orderSchema.index({ status: 1 });
-orderSchema.index({ createdAt: -1 }); // কারণ আপনি রেডিমেড সর্ট করছেন -1 দিয়ে
+orderSchema.index({ createdAt: -1 });
 
 export const OrderModel = model<TOrder>('Order', orderSchema);

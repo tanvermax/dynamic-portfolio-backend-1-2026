@@ -12,8 +12,10 @@ const uploadFields = multer_config_1.multerUpload.fields([
 ]);
 // ✅ POST Routes
 router.post("/create-trouser", uploadFields, trouser_controller_1.TrouserController.createTrouser);
-// ✅ GET Routes - Slug রাউট পরিবর্তন
-router.get("/by-slug/:slug", trouser_controller_1.TrouserController.getTrouserBySlug); // 🔥 পরিবর্তন
+// ✅ GET Routes
+router.get("/categories", trouser_controller_1.TrouserController.getAllCategories); // 🔥 নতুন: সব ক্যাটাগরি
+router.get("/category/:category", trouser_controller_1.TrouserController.getTrousersByCategory); // 🔥 নতুন: ক্যাটাগরি ভিত্তিক
+router.get("/by-slug/:slug", trouser_controller_1.TrouserController.getTrouserBySlug);
 router.get("/", trouser_controller_1.TrouserController.getAllTrousers);
 router.get("/:id", trouser_controller_1.TrouserController.getTrouserDetails);
 // ✅ PATCH Routes

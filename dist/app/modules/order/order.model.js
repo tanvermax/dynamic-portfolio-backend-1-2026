@@ -1,13 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderModel = void 0;
+// order.model.ts
 const mongoose_1 = require("mongoose");
 const orderSchema = new mongoose_1.Schema({
-    userId: { type: mongoose_1.Schema.Types.ObjectId || String, ref: 'User', },
+    userId: { type: mongoose_1.Schema.Types.ObjectId, ref: 'User' },
     orderedItems: [
         {
             _id: false,
-            product: { type: String, ref: 'Alldata', required: true },
+            // ⚠️ খেয়াল রাখবেন: আপনার Product Model-এর নাম Mongoose-এ যেভাবে রেজিস্টার্ড (যেমন 'Alldata' বা 'Product') হুবহু সেটাই ref-এ দিতে হবে।
+            product: { type: mongoose_1.Schema.Types.ObjectId, ref: 'Trouser', required: true },
             quantity: { type: Number, required: true },
             price: { type: Number, required: true },
             size: { type: String }
@@ -42,5 +44,5 @@ const orderSchema = new mongoose_1.Schema({
 });
 orderSchema.index({ userId: 1 });
 orderSchema.index({ status: 1 });
-orderSchema.index({ createdAt: -1 }); // কারণ আপনি রেডিমেড সর্ট করছেন -1 দিয়ে
+orderSchema.index({ createdAt: -1 });
 exports.OrderModel = (0, mongoose_1.model)('Order', orderSchema);

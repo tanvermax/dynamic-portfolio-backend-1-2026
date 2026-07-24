@@ -1,12 +1,10 @@
+// order.service.ts
 import { TOrder } from "./order.interface";
 import { OrderModel } from "./order.model";
 
-
-// অর্ডার আইডি বা ট্র্যাকিং আইডি জেনারেট করার একটি সিম্পল ইউটিলিটি
 const generateTrackingId = () => `EK-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
 const createOrderIntoDB = async (payload: Partial<TOrder>) => {
-  // ফ্রন্টএন্ড থেকে আসা ডেটার উপর ভিত্তি করে ট্র্যাকিং আইডি এবং প্রাথমিক স্ট্যাটাস ক্যালকুলেট করা
   const trackingId = generateTrackingId();
   
   const orderData = {
@@ -20,14 +18,23 @@ const createOrderIntoDB = async (payload: Partial<TOrder>) => {
   return result;
 };
 
+// ✅১. এখানে populate('orderedItems.product') যোগ করা হয়েছে
 const getAllOrdersFromDB = async () => {
-  // সাম্প্রতিক অর্ডারগুলো আগে দেখানোর জন্য createdAt: -1 ইনডেক্স ব্যবহার করা হয়েছে
-  const result = await OrderModel.find().sort({ createdAt: -1 });
+  const result = await OrderModel.find()
+    .populate({
+      path: "orderedItems.product",
+      select: "name productImages price slug", // প্রোডাক্টের যে যে তথ্য ফ্রন্টএন্ডে লাগবে
+    })
+    .sort({ createdAt: -1 });
   return result;
 };
 
+// ✅২. সিঙ্গেল অর্ডারেও populate করা হয়েছে
 const getSingleOrderFromDB = async (id: string) => {
-  const result = await OrderModel.findById(id);
+  const result = await OrderModel.findById(id).populate({
+    path: "orderedItems.product",
+    select: "name productImages price slug",
+  });
   return result;
 };
 

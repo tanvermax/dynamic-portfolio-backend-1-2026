@@ -13,8 +13,10 @@ const uploadFields = multerUpload.fields([
 // ✅ POST Routes
 router.post("/create-trouser", uploadFields, TrouserController.createTrouser);
 
-// ✅ GET Routes - Slug রাউট পরিবর্তন
-router.get("/by-slug/:slug", TrouserController.getTrouserBySlug); // 🔥 পরিবর্তন
+// ✅ GET Routes
+router.get("/categories", TrouserController.getAllCategories); // 🔥 নতুন: সব ক্যাটাগরি
+router.get("/category/:category", TrouserController.getTrousersByCategory); // 🔥 নতুন: ক্যাটাগরি ভিত্তিক
+router.get("/by-slug/:slug", TrouserController.getTrouserBySlug);
 router.get("/", TrouserController.getAllTrousers);
 router.get("/:id", TrouserController.getTrouserDetails);
 

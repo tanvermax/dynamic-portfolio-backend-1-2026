@@ -13,7 +13,16 @@ const createTrouser = catchAsync(
       : [];
     const sizeChartImage = files?.sizeChartImage?.[0]?.path || undefined;
 
-    const bodyData = typeof req.body.data === "string" ? JSON.parse(req.body.data) : req.body;
+    // ✅ ডেটা পার্সিং ঠিক করুন
+    let bodyData;
+    if (typeof req.body.data === "string") {
+      bodyData = JSON.parse(req.body.data);
+    } else {
+      bodyData = req.body.data || req.body;
+    }
+
+    // ✅ ক্যাটাগরি চেক করুন
+    console.log("📦 Received category:", bodyData.category); // ডিবাগ করুন
 
     const payload = {
       ...bodyData,
@@ -46,7 +55,36 @@ const getAllTrousers = catchAsync(
   }
 );
 
-// ✅ ID দিয়ে প্রোডাক্ট খুঁজুন (পুরোনো)
+// ✅ নতুন: ক্যাটাগরি ভিত্তিক প্রোডাক্ট আনা
+const getTrousersByCategory = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const { category } = req.params;
+    const trousers = await trouserService.getTrousersByCategory(category);
+
+    sendResponse(res, {
+      statusCode: 200,
+      message: `Trousers for category "${category}" retrieved successfully`,
+      success: true,
+      data: trousers,
+    });
+  }
+);
+
+// ✅ নতুন: সব ক্যাটাগরির তালিকা
+const getAllCategories = catchAsync(
+  async (req: Request, res: Response, next: NextFunction) => {
+    const categories = await trouserService.getAllCategories();
+
+    sendResponse(res, {
+      statusCode: 200,
+      message: "Categories retrieved successfully",
+      success: true,
+      data: categories,
+    });
+  }
+);
+
+// ID দিয়ে প্রোডাক্ট খুঁজুন
 const getTrouserDetails = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const trouser = await trouserService.getTrouserDetails(req.params.id);
@@ -60,7 +98,7 @@ const getTrouserDetails = catchAsync(
   }
 );
 
-// ✅ NEW: Slug দিয়ে প্রোডাক্ট খুঁজুন
+// ✅ Slug দিয়ে প্রোডাক্ট খুঁজুন
 const getTrouserBySlug = catchAsync(
   async (req: Request, res: Response, next: NextFunction) => {
     const trouser = await trouserService.getTrouserBySlug(req.params.slug);
@@ -118,8 +156,10 @@ const deleteTrouser = catchAsync(
 export const TrouserController = {
   createTrouser,
   getAllTrousers,
+  getTrousersByCategory, // ✅ নতুন
+  getAllCategories,      // ✅ নতুন
   getTrouserDetails,
-  getTrouserBySlug, // ✅ নতুন যোগ
+  getTrouserBySlug,
   updateTrouser,
   deleteTrouser,
 };

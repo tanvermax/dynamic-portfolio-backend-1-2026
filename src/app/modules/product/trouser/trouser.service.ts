@@ -6,33 +6,42 @@ import AppError from "../../../errorHelper/AppError";
 import { deleteImageForCloudinary } from "../../../config/cloudinary.config";
 
 const createTrouser = async (payload: ITrouser) => {
-  // Generate Slug
+  // ✅ ক্যাটাগরি চেক করুন
+  console.log("📦 Service received category:", payload.category);
+  
+  // ✅ Slug Generate
   const baseSlug = payload.name.toLowerCase().replace(/[^a-z0-9]/g, "-");
   let counter = 0;
-  let slug = `${baseSlug}-trouser`;
+  let slug = `${baseSlug}-${payload.category.toLowerCase() || "trouser"}`; // ✅ ক্যাটাগরি অনুযায়ী স্লাগ
   while (await Trouser.exists({ slug })) {
-    slug = `${baseSlug}-trouser-${counter++}`;
+    slug = `${baseSlug}-${payload.category.toLowerCase() || "trouser"}-${counter++}`;
   }
   payload.slug = slug;
+
+  // ✅ ক্যাটাগরি ফিল্ডটি আছে কিনা চেক করুন
+  if (!payload.category) {
+    payload.category = "Trouser"; // যদি না থাকে ডিফল্ট সেট করুন
+  }
 
   const trouser = await Trouser.create(payload);
   return trouser;
 };
 
 const getAllTrousers = async (query: Record<string, string>) => {
-  const { page, limit, search, ...filterQuery } = query;
+  const { page, limit, search, category, ...filterQuery } = query; // ✅ category যোগ করুন
   
   const filter: any = {};
+  
+  // ✅ Category Filter (এখন category অনুযায়ী ফিল্টার করবে)
+  if (category) {
+    filter.category = category;
+  }
   
   if (search) {
     filter.$or = [
       { name: { $regex: search, $options: "i" } },
       { category: { $regex: search, $options: "i" } },
     ];
-  }
-  
-  if (filterQuery.category) {
-    filter.category = filterQuery.category;
   }
   
   if (filterQuery.isActive) {
@@ -59,6 +68,22 @@ const getAllTrousers = async (query: Record<string, string>) => {
       totalPages: Math.ceil(total / limitNum),
     },
   };
+};
+
+// ✅ নতুন: ক্যাটাগরি ভিত্তিক সব প্রোডাক্ট আনা
+const getTrousersByCategory = async (category: string) => {
+  const trousers = await Trouser.find({ 
+    category: { $regex: new RegExp(`^${category}$`, 'i') }, // ✅ case-insensitive
+    isActive: true 
+  }).sort({ createdAt: -1 });
+  
+  return trousers;
+};
+
+// ✅ নতুন: সব ক্যাটাগরির তালিকা
+const getAllCategories = async () => {
+  const categories = await Trouser.distinct('category');
+  return categories;
 };
 
 // ✅ ID দিয়ে প্রোডাক্ট খুঁজুন
@@ -127,8 +152,10 @@ const deleteTrouser = async (id: string) => {
 export const trouserService = {
   createTrouser,
   getAllTrousers,
+  getTrousersByCategory, // ✅ নতুন
+  getAllCategories,      // ✅ নতুন
   getTrouserDetails,
-  getTrouserBySlug, // ✅ নতুন যোগ
+  getTrouserBySlug,
   updateTrouser,
   deleteTrouser,
 };

@@ -1,3 +1,4 @@
+// order.interface.ts
 import { Types } from "mongoose";
 
 export type TOrderStatus = "Pending" | "Paid" | "Shipped" | "Completed" | "Cancelled";
@@ -6,19 +7,26 @@ export type TShippingArea = "inside" | "outside";
 
 export interface TOrderItem {
   _id?: Types.ObjectId | string;
-  product: Types.ObjectId | string; // Alldata বা Product কালেকশনের রেফারেন্স আইডি
+  // Populate হওয়ার পর product সরাসরি Object হতে পারে
+  product: {
+    _id: string;
+    name: string;
+    productImages: string[];
+    price: number;
+    slug?: string;
+  } | Types.ObjectId | string;
   quantity: number;
   price: number;
   size: string;
 }
 
 export interface TOrder {
-  userId?: Types.ObjectId | string; // গেস্ট চেকআউটের জন্য অপশনাল, লগইন করা ইউজারের জন্য আইডি
-  email?: string;                   // অপশনাল বা রিকোয়ার্ড (প্রয়োজন অনুযায়ী)
+  userId?: Types.ObjectId | string;
+  email?: string;
   orderedItems: TOrderItem[];
-  totalPrice: number;               // প্রোডাক্টগুলোর সাবটোটাল প্রাইস
-  grandTotal: number;               // ডেলিভারি চার্জসহ সর্বমোট প্রাইস
-  trackingId?: string;              // অটো-জেনারেটেড ইউনিক ট্র্যাকিং আইডি
+  totalPrice: number;
+  grandTotal: number;
+  trackingId?: string;
   status: TOrderStatus;
   courierName?: string;
   paymentStatus: TPaymentStatus;
@@ -27,6 +35,6 @@ export interface TOrder {
     name: string;
     address: string;
     phone: number;
-    shippingArea: TShippingArea;    // 'inside' (ঢাকার ভিতরে) অথবা 'outside' (ঢাকার বাইরে)
+    shippingArea: TShippingArea;
   };
 }
