@@ -1,69 +1,154 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>অর্ডার কনফার্মেশন</title>
+  <title>অর্ডার কনফার্মেশন - Ekdaam</title>
   <style>
-    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: #f59e0b; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
-    .header h1 { margin: 0; font-size: 24px; }
-    .content { background: #f9fafb; padding: 20px; border-radius: 0 0 8px 8px; }
-    .order-details { background: white; padding: 15px; border-radius: 8px; margin: 15px 0; border: 1px solid #e5e7eb; }
-    .order-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
-    .total { font-size: 18px; font-weight: bold; color: #f59e0b; text-align: right; margin-top: 10px; }
-    .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #6b7280; }
-    .btn { display: inline-block; background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; margin-top: 15px; }
+    /* Mobile responsive resets */
+    @media only screen and (max-width: 600px) {
+      .email-container { width: 100% !important; padding: 10px !important; }
+      .content-padding { padding: 20px 15px !important; }
+      .item-table td { font-size: 13px !important; }
+      .btn { display: block !important; width: 100% !important; text-align: center !important; box-sizing: border-box; }
+    }
   </style>
 </head>
-<body>
-  <div class="header">
-    <h1>🎉 অর্ডার কনফার্ম!</h1>
-    <p>অর্ডার আইডি: #<%= orderId %></p>
-  </div>
-  
-  <div class="content">
-    <h2>প্রিয় <%= name %>,</h2>
-    <p>আপনার অর্ডারটি সফলভাবে সম্পন্ন হয়েছে। আপনার অর্ডারের বিস্তারিত নিচে দেওয়া হলো:</p>
+<body style="margin: 0; padding: 0; background-color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased; color: #1f2937;">
+
+  <!-- Outer Container -->
+  <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f3f4f6; padding: 30px 0;">
+    <!-- Header Banner with Logo & Brand Name -->
+<tr>
+  <td style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 28px 20px; text-align: center; color: #ffffff;">
     
-    <div class="order-details">
-      <h3>📦 অর্ডার বিবরণ</h3>
-      <% items.forEach(function(item) { %>
-      <div class="order-item">
-        <span><%= item.name %> (<%= item.size %>) × <%= item.quantity %></span>
-        <span>৳<%= item.price %></span>
-      </div>
-      <% }); %>
-      
-      <div class="total">
-        মোট: ৳<%= totalPrice %>
-      </div>
+    <!-- Dynamic Logo -->
+    <a href="https://ekdaam.com" target="_blank" style="text-decoration: none; display: inline-block;">
+      <img src="https://ekdaam.com/logo.png" alt="Ekdaam" width="140" style="display: block; margin: 0 auto 12px auto; max-width: 140px; height: auto; border: 0;" />
+    </a>
+
+    <!-- Website Brand Name (Fall-back) -->
+    <div style="font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: #ffffff; margin-bottom: 8px;">
+      EKDAAM.COM
     </div>
 
-    <div class="order-details">
-      <h3>🚚 ডেলিভারি ঠিকানা</h3>
-      <p><strong>নাম:</strong> <%= shippingAddress.name %></p>
-      <p><strong>ঠিকানা:</strong> <%= shippingAddress.address %></p>
-      <p><strong>ফোন:</strong> <%= shippingAddress.phone %></p>
-      <p><strong>এলাকা:</strong> <%= shippingAddress.shippingArea === "inside" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে" %></p>
-    </div>
-
-    <div class="order-details">
-      <h3>💳 পেমেন্ট</h3>
-      <p><strong>পদ্ধতি:</strong> <%= paymentMethod %></p>
-      <p><strong>স্ট্যাটাস:</strong> <%= paymentStatus %></p>
-    </div>
-
-    <p style="margin-top: 20px;">
-      আপনার অর্ডারটি প্রক্রিয়াকরণের জন্য আমরা কাজ করছি। শীঘ্রই আপনি আপডেট পাবেন।
+    <h1 style="margin: 0 0 6px 0; font-size: 24px; font-weight: 700; color: #ffffff;">🎉 অর্ডার কনফার্ম হয়েছে!</h1>
+    <p style="margin: 0; font-size: 14px; opacity: 0.95;">
+      অর্ডার নম্বর: <span style="font-weight: 600; background: rgba(255,255,255,0.22); padding: 3px 10px; border-radius: 4px;">#<%= orderId %></span>
     </p>
-    
-    <a href="https://ekdaam.com/orders/<%= orderId %>" class="btn">অর্ডার ট্র্যাক করুন</a>
-  </div>
+  </td>
+</tr>
+    <tr>
+      <td align="center">
+        
+        <!-- Main Email Box -->
+        <table role="presentation" class="email-container" width="600" border="0" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);">
+          
+          <!-- Header Banner -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); padding: 32px 20px; text-align: center; color: #ffffff;">
+              <h1 style="margin: 0 0 8px 0; font-size: 26px; font-weight: 700; letter-spacing: -0.5px;">🎉 অর্ডার কনফার্ম হয়েছে!</h1>
+              <p style="margin: 0; font-size: 15px; opacity: 0.95;">অর্ডার নম্বর: <span style="font-weight: 600; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">#<%= orderId %></span></p>
+            </td>
+          </tr>
 
-  <div class="footer">
-    <p>© 2026 Ekdaam. All rights reserved.</p>
-    <p>এই ইমেইলটি স্বয়ংক্রিয়ভাবে পাঠানো হয়েছে, দয়া করে এটির উত্তর দেবেন না।</p>
-  </div>
+          <!-- Body Content -->
+          <tr>
+            <td class="content-padding" style="padding: 32px 28px;">
+              <p style="margin: 0 0 16px 0; font-size: 16px; color: #374151;">প্রিয় <strong><%= name %></strong>,</p>
+              <p style="margin: 0 0 24px 0; font-size: 15px; line-height: 1.6; color: #4b5563;">
+                <strong>Ekdaam</strong>-এ কেনাকাটা করার জন্য আপনাকে ধন্যবাদ! আপনার অর্ডারটি সফলভাবে গ্রহন করা হয়েছে। আমরা শীঘ্রই এটি ডেলিভারির জন্য প্রস্তুত করব।
+              </p>
+
+              <!-- Order Items Table -->
+              <div style="margin-bottom: 24px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden;">
+                <div style="background-color: #f9fafb; padding: 12px 16px; border-bottom: 1px solid #e5e7eb; font-weight: 600; color: #374151; font-size: 15px;">
+                  📦 আপনার অর্ডারকৃত আইটেম
+                </div>
+                
+                <table role="presentation" class="item-table" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse: collapse;">
+                  <% items.forEach(function(item) { %>
+                  <tr style="border-bottom: 1px solid #f3f4f6;">
+                    <td style="padding: 12px 16px; font-size: 14px; color: #1f2937;">
+                      <div style="font-weight: 600;"><%= item.name %></div>
+                      <div style="font-size: 12px; color: #6b7280; margin-top: 2px;">সাইজ: <%= item.size || 'N/A' %> | পরিমাণ: <%= item.quantity %></div>
+                    </td>
+                    <td align="right" style="padding: 12px 16px; font-size: 14px; font-weight: 600; color: #1f2937; white-space: nowrap;">
+                      ৳<%= item.price * item.quantity %>
+                    </td>
+                  </tr>
+                  <% }); %>
+                </table>
+
+                <!-- Total Breakdown -->
+                <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #f9fafb; padding: 12px 16px;">
+                  <% if (typeof discount !== 'undefined' && discount > 0) { %>
+                  <tr>
+                    <td style="padding: 4px 0; font-size: 13px; color: #16a34a; font-weight: 500;">অফার ডিসকাউন্ট (২+ প্রোডাক্ট)</td>
+                    <td align="right" style="padding: 4px 0; font-size: 13px; color: #16a34a; font-weight: 600;">- ৳<%= discount %></td>
+                  </tr>
+                  <% } %>
+                  <tr>
+                    <td style="padding: 6px 0; font-size: 16px; font-weight: 700; color: #1f2937;">সর্বমোট পরিমাণ</td>
+                    <td align="right" style="padding: 6px 0; font-size: 18px; font-weight: 700; color: #d97706;">৳<%= totalPrice %></td>
+                  </tr>
+                </table>
+              </div>
+
+              <!-- Shipping & Payment Grid -->
+              <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin-bottom: 24px;">
+                <tr>
+                  <td style="padding: 0; vertical-align: top;">
+                    
+                    <!-- Delivery Info -->
+                    <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 16px; background-color: #ffffff;">
+                      <div style="font-weight: 600; color: #374151; font-size: 14px; margin-bottom: 8px;">🚚 ডেলিভারি ঠিকানা</div>
+                      <p style="margin: 0 0 4px 0; font-size: 13px; color: #4b5563;"><strong>প্রাপক:</strong> <%= shippingAddress.name %></p>
+                      <p style="margin: 0 0 4px 0; font-size: 13px; color: #4b5563;"><strong>ফোন:</strong> <%= shippingAddress.phone %></p>
+                      <p style="margin: 0 0 4px 0; font-size: 13px; color: #4b5563;"><strong>ঠিকানা:</strong> <%= shippingAddress.address %></p>
+                      <p style="margin: 0; font-size: 13px; color: #4b5563;"><strong>এলাকা:</strong> <%= shippingAddress.shippingArea === "inside" ? "ঢাকার ভিতরে" : "ঢাকার বাইরে" %></p>
+                    </div>
+
+                    <!-- Payment Info -->
+                    <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; background-color: #ffffff;">
+                      <div style="font-weight: 600; color: #374151; font-size: 14px; margin-bottom: 8px;">💳 পেমেন্ট তথ্য</div>
+                      <p style="margin: 0 0 4px 0; font-size: 13px; color: #4b5563;"><strong>পদ্ধতি:</strong> <%= paymentMethod %></p>
+                      <p style="margin: 0; font-size: 13px; color: #4b5563;">
+                        <strong>স্ট্যাটাস:</strong> 
+                        <span style="display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: 12px; background-color: #d1fae5; color: #065f46;">
+                          <%= paymentStatus %>
+                        </span>
+                      </p>
+                    </div>
+
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Call to Action Button -->
+              <div style="text-align: center; margin-top: 32px; margin-bottom: 16px;">
+                <a href="https://ekdaam.com/orders/<%= orderId %>" class="btn" style="background-color: #f59e0b; color: #ffffff; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 15px; display: inline-block; transition: background-color 0.2s;">
+                  অর্ডার লাইভ ট্র্যাক করুন
+                </a>
+              </div>
+
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #f9fafb; padding: 24px 20px; text-align: center; border-top: 1px solid #e5e7eb;">
+              <p style="margin: 0 0 8px 0; font-size: 13px; color: #6b7280;">আপনার কোনো প্রশ্ন থাকলে বা সাহায্যের প্রয়োজন হলে সাপোর্ট সেন্টারে যোগাযোগ করুন।</p>
+              <p style="margin: 0 0 4px 0; font-size: 12px; color: #9ca3af;">© 2026 Ekdaam. All rights reserved.</p>
+              <p style="margin: 0; font-size: 11px; color: #9ca3af;">এটি একটি সিস্টেম-জেনারেটেড ইমেল, দয়া করে এই মেইলে উত্তর দেবেন না।</p>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+
 </body>
 </html>
