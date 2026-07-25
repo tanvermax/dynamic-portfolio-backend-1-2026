@@ -7,17 +7,14 @@ export type TShippingArea = "inside" | "outside";
 
 export interface TOrderItem {
   _id?: Types.ObjectId | string;
-  // Populate হওয়ার পর product সরাসরি Object হতে পারে
-  product: {
-    _id: string;
-    name: string;
-    productImages: string[];
-    price: number;
-    slug?: string;
-  } | Types.ObjectId | string;
+  product:  string; // Mongoose ObjectId
+  productName: string; // ✅ প্রোডাক্টের নাম
+  productImage?: string; // ✅ প্রোডাক্টের ছবি
+  category?: string; // ✅ ক্যাটাগরি
   quantity: number;
   price: number;
   size: string;
+  color?: string; // ✅ রং
 }
 
 export interface TOrder {

@@ -3,6 +3,7 @@ import { Router } from "express"
 import { UserRoutes } from "../modules/user/user.route";
 import { TrouserRoute } from '../modules/product/trouser/trouser.route';
 import { AuthRoute } from '../modules/auth/auth.routs';
+import { OfferRoute } from '../modules/offer/offer.route';
 
 export const router = Router();
 
@@ -47,6 +48,11 @@ const moduleRoutes = [
         path: "/orders",
         route:OrderRoute
     },
+      {
+    path: "/offers",
+    route: OfferRoute,
+  },
+
     // {
     //     path: "/pricestocks",
     //     route:PriceStocks

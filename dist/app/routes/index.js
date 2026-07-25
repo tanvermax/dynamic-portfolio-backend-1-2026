@@ -6,6 +6,7 @@ const express_1 = require("express");
 const user_route_1 = require("../modules/user/user.route");
 const trouser_route_1 = require("../modules/product/trouser/trouser.route");
 const auth_routs_1 = require("../modules/auth/auth.routs");
+const offer_route_1 = require("../modules/offer/offer.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -47,6 +48,10 @@ const moduleRoutes = [
     {
         path: "/orders",
         route: OrderCart_route_1.OrderRoute
+    },
+    {
+        path: "/offers",
+        route: offer_route_1.OfferRoute,
     },
     // {
     //     path: "/pricestocks",

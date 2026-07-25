@@ -4,17 +4,23 @@ import { TOrder } from './order.interface';
 
 const orderSchema = new Schema<TOrder>({
   userId: { type: Schema.Types.ObjectId, ref: 'User' },
+  email: { type: String },
   orderedItems: [
     {
       _id: false,
-      // ⚠️ খেয়াল রাখবেন: আপনার Product Model-এর নাম Mongoose-এ যেভাবে রেজিস্টার্ড (যেমন 'Alldata' বা 'Product') হুবহু সেটাই ref-এ দিতে হবে।
-      product: { type: Schema.Types.ObjectId, ref: 'Trouser', required: true }, 
+      product: {       type: String,  ref: 'Trouser', required: true },
+      productName: { type: String, required: true }, // ✅ নতুন
+      productImage: { type: String }, // ✅ নতুন
+      category: { type: String }, // ✅ নতুন
       quantity: { type: Number, required: true },
       price: { type: Number, required: true },
-      size: { type: String }
+      size: { type: String },
+      color: { type: String }, // ✅ নতুন
     }
   ],
   totalPrice: { type: Number, required: true },
+  grandTotal: { type: Number },
+  trackingId: { type: String },
   status: {
     type: String,
     enum: ['Pending', 'Paid', 'Shipped', 'Completed', 'Cancelled'],
@@ -25,9 +31,7 @@ const orderSchema = new Schema<TOrder>({
     enum: ['Pending', 'Success', 'Failed'],
     default: 'Pending'
   },
-  trackingId: { type: String },
   courierName: { type: String },
-  grandTotal: { type: Number },
   transactionId: { type: String },
   shippingAddress: {
     name: { type: String },

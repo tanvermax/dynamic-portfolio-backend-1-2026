@@ -14,27 +14,20 @@ const createOrderIntoDB = async (payload: Partial<TOrder>) => {
     paymentStatus: "Pending",
   };
 
+  console.log("📦 Creating order:", orderData); // ডিবাগ
+
   const result = await OrderModel.create(orderData);
   return result;
 };
 
-// ✅১. এখানে populate('orderedItems.product') যোগ করা হয়েছে
 const getAllOrdersFromDB = async () => {
   const result = await OrderModel.find()
-    .populate({
-      path: "orderedItems.product",
-      select: "name productImages price slug", // প্রোডাক্টের যে যে তথ্য ফ্রন্টএন্ডে লাগবে
-    })
     .sort({ createdAt: -1 });
   return result;
 };
 
-// ✅২. সিঙ্গেল অর্ডারেও populate করা হয়েছে
 const getSingleOrderFromDB = async (id: string) => {
-  const result = await OrderModel.findById(id).populate({
-    path: "orderedItems.product",
-    select: "name productImages price slug",
-  });
+  const result = await OrderModel.findById(id);
   return result;
 };
 

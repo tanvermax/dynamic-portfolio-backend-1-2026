@@ -12,8 +12,10 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderController = void 0;
 const order_service_1 = require("./order.service");
 const http_status_codes_1 = require("http-status-codes");
+// Order.controller.ts
 const createOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
+        console.log("📦 Order request body:", req.body); // ডিবাগ
         const orderData = req.body;
         const result = yield order_service_1.OrderService.createOrderIntoDB(orderData);
         res.status(http_status_codes_1.StatusCodes.CREATED).json({
@@ -24,9 +26,15 @@ const createOrder = (req, res, next) => __awaiter(void 0, void 0, void 0, functi
         });
     }
     catch (error) {
-        next(error);
+        console.error("❌ Order creation error:", error);
+        res.status(http_status_codes_1.StatusCodes.BAD_REQUEST).json({
+            success: false,
+            message: error.message || "অর্ডার তৈরি করতে ব্যর্থ",
+            errors: error.errors,
+        });
     }
 });
+// ... বাকি কন্ট্রোলার আগের মতো
 const getAllOrders = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const result = yield order_service_1.OrderService.getAllOrdersFromDB();

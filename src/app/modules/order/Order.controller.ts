@@ -2,8 +2,12 @@ import type { Request, Response, NextFunction } from "express";
 import { OrderService } from "./order.service";
 import { StatusCodes } from "http-status-codes";
 
+// Order.controller.ts
+
 const createOrder = async (req: Request, res: Response, next: NextFunction) => {
   try {
+    console.log("📦 Order request body:", req.body); // ডিবাগ
+    
     const orderData = req.body;
     const result = await OrderService.createOrderIntoDB(orderData);
 
@@ -13,10 +17,17 @@ const createOrder = async (req: Request, res: Response, next: NextFunction) => {
       message: "অর্ডারটি সফলভাবে সম্পন্ন হয়েছে!",
       data: result,
     });
-  } catch (error) {
-    next(error);
+  } catch (error: any) {
+    console.error("❌ Order creation error:", error);
+    res.status(StatusCodes.BAD_REQUEST).json({
+      success: false,
+      message: error.message || "অর্ডার তৈরি করতে ব্যর্থ",
+      errors: error.errors,
+    });
   }
 };
+
+// ... বাকি কন্ট্রোলার আগের মতো
 
 const getAllOrders = async (req: Request, res: Response, next: NextFunction) => {
   try {

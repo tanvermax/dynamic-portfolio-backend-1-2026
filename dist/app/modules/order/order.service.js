@@ -15,25 +15,17 @@ const generateTrackingId = () => `EK-${Date.now()}-${Math.floor(1000 + Math.rand
 const createOrderIntoDB = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     const trackingId = generateTrackingId();
     const orderData = Object.assign(Object.assign({}, payload), { trackingId, status: "Pending", paymentStatus: "Pending" });
+    console.log("📦 Creating order:", orderData); // ডিবাগ
     const result = yield order_model_1.OrderModel.create(orderData);
     return result;
 });
-// ✅১. এখানে populate('orderedItems.product') যোগ করা হয়েছে
 const getAllOrdersFromDB = () => __awaiter(void 0, void 0, void 0, function* () {
     const result = yield order_model_1.OrderModel.find()
-        .populate({
-        path: "orderedItems.product",
-        select: "name productImages price slug", // প্রোডাক্টের যে যে তথ্য ফ্রন্টএন্ডে লাগবে
-    })
         .sort({ createdAt: -1 });
     return result;
 });
-// ✅২. সিঙ্গেল অর্ডারেও populate করা হয়েছে
 const getSingleOrderFromDB = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const result = yield order_model_1.OrderModel.findById(id).populate({
-        path: "orderedItems.product",
-        select: "name productImages price slug",
-    });
+    const result = yield order_model_1.OrderModel.findById(id);
     return result;
 });
 const updateOrderInDB = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
