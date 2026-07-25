@@ -33,6 +33,7 @@ const orderSchema = new Schema<TOrder>({
   },
   courierName: { type: String },
   transactionId: { type: String },
+  
   shippingAddress: {
     name: { type: String },
     phone: { type: Number },

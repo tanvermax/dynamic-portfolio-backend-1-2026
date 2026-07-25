@@ -1,4 +1,5 @@
 // order.service.ts
+import { sendAdminNotification, sendOrderConfirmation } from "../../utils/sendEmail";
 import { TOrder } from "./order.interface";
 import { OrderModel } from "./order.model";
 
@@ -14,11 +15,27 @@ const createOrderIntoDB = async (payload: Partial<TOrder>) => {
     paymentStatus: "Pending",
   };
 
-  console.log("📦 Creating order:", orderData); // ডিবাগ
+  console.log("📦 Creating order:", orderData);
 
   const result = await OrderModel.create(orderData);
+
+  // ✅ অর্ডার তৈরি হওয়ার পর ইমেইল পাঠান
+  try {
+    // ✅ ১. ইউজারকে কনফার্মেশন ইমেইল
+    await sendOrderConfirmation(result);
+    console.log("✅ User confirmation email sent");
+
+    // ✅ ২. অ্যাডমিনকে নোটিফিকেশন ইমেইল
+    await sendAdminNotification(result);
+    console.log("✅ Admin notification email sent");
+  } catch (emailError) {
+    console.error("❌ Email sending failed:", emailError);
+    // ইমেইল ফেল করলেও অর্ডার তৈরি হবে
+  }
+
   return result;
 };
+
 
 const getAllOrdersFromDB = async () => {
   const result = await OrderModel.find()

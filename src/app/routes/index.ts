@@ -4,6 +4,7 @@ import { UserRoutes } from "../modules/user/user.route";
 import { TrouserRoute } from '../modules/product/trouser/trouser.route';
 import { AuthRoute } from '../modules/auth/auth.routs';
 import { OfferRoute } from '../modules/offer/offer.route';
+import { AnalyticsRoute } from '../analytics/analytics.route';
 
 export const router = Router();
 
@@ -52,6 +53,11 @@ const moduleRoutes = [
     path: "/offers",
     route: OfferRoute,
   },
+  {
+    path: "/analytics",
+    route: AnalyticsRoute,
+  },
+
 
     // {
     //     path: "/pricestocks",

@@ -34,4 +34,6 @@ export interface TOrder {
     phone: number;
     shippingArea: TShippingArea;
   };
+   createdAt?: Date;
+  updatedAt?: Date;
 }
