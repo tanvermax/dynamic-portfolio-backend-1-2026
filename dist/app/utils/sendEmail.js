@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.sendEmail = void 0;
+exports.sendAdminNotification = exports.sendOrderConfirmation = exports.sendEmail = void 0;
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const ejs_1 = __importDefault(require("ejs"));
 const nodemailer_1 = __importDefault(require("nodemailer"));
@@ -20,7 +20,6 @@ const path_1 = __importDefault(require("path"));
 const env_1 = require("../config/env");
 const AppError_1 = __importDefault(require("../errorHelper/AppError"));
 const transporter = nodemailer_1.default.createTransport({
-    // port: envVars.EMAIL_SENDER.SMTP_PORT,
     secure: true,
     auth: {
         user: env_1.envVarse.EMAIL_SENDER.SMTP_USER,
@@ -44,7 +43,7 @@ const sendEmail = (_a) => __awaiter(void 0, [_a], void 0, function* ({ to, subje
                 contentType: attachment.contentType
             }))
         });
-        console.log(`\u2709\uFE0F Email sent to ${to}: ${info.messageId}`);
+        console.log(`✉️ Email sent to ${to}: ${info.messageId}`);
     }
     catch (error) {
         console.log("email sending error", error.message);
@@ -52,3 +51,53 @@ const sendEmail = (_a) => __awaiter(void 0, [_a], void 0, function* ({ to, subje
     }
 });
 exports.sendEmail = sendEmail;
+// ✅ অর্ডার কনফার্মেশন ইমেইল (ইউজারের জন্য)
+const sendOrderConfirmation = (order) => __awaiter(void 0, void 0, void 0, function* () {
+    const { email, shippingAddress, orderedItems, grandTotal, totalPrice, paymentStatus, _id } = order;
+    yield (0, exports.sendEmail)({
+        to: email,
+        subject: `অর্ডার কনফার্মেশন #${_id}`,
+        templateName: "order-confirmation",
+        templateData: {
+            orderId: _id,
+            name: shippingAddress.name || "প্রিয় গ্রাহক",
+            items: orderedItems.map((item) => ({
+                name: item.productName,
+                size: item.size,
+                quantity: item.quantity,
+                price: item.price,
+            })),
+            totalPrice: grandTotal || totalPrice,
+            shippingAddress: shippingAddress,
+            paymentMethod: "Cash on Delivery",
+            paymentStatus: paymentStatus,
+        },
+    });
+});
+exports.sendOrderConfirmation = sendOrderConfirmation;
+// ✅ অ্যাডমিন নোটিফিকেশন ইমেইল
+const sendAdminNotification = (order) => __awaiter(void 0, void 0, void 0, function* () {
+    const adminEmail = env_1.envVarse.ADMIN_EMAIL || "admin@ekdaam.com";
+    yield (0, exports.sendEmail)({
+        to: adminEmail,
+        subject: `🔔 নতুন অর্ডার #${order._id}`,
+        templateName: "order-admin",
+        templateData: {
+            orderId: order._id,
+            customerName: order.shippingAddress.name,
+            customerEmail: order.email,
+            customerPhone: order.shippingAddress.phone,
+            items: order.orderedItems.map((item) => ({
+                name: item.productName,
+                size: item.size,
+                quantity: item.quantity,
+                price: item.price,
+            })),
+            totalPrice: order.grandTotal || order.totalPrice,
+            shippingAddress: order.shippingAddress,
+            paymentMethod: "Cash on Delivery",
+            paymentStatus: order.paymentStatus,
+        },
+    });
+});
+exports.sendAdminNotification = sendAdminNotification;

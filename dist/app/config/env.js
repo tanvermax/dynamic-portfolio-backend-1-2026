@@ -7,7 +7,8 @@ exports.envVarse = void 0;
 const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config();
 const loadEnvVariables = () => {
-    const requiredEnvVariable = ["PORT",
+    const requiredEnvVariable = [
+        "PORT",
         "DB_URL",
         "NODE_ENV",
         "JWT_ACCES_SECRET",
@@ -30,8 +31,9 @@ const loadEnvVariables = () => {
         "SMTP_HOST",
         "SMTP_USER",
         "SMTP_FORM",
+        "ADMIN_EMAIL",
     ];
-    requiredEnvVariable.forEach(key => {
+    requiredEnvVariable.forEach((key) => {
         if (!process.env[key]) {
             throw new Error(`missing required environment variable ${key}`);
         }
@@ -57,6 +59,7 @@ const loadEnvVariables = () => {
         REDIS_HOST: process.env.REDIS_HOST,
         REDIS_PORT: process.env.REDIS_PORT,
         REDIS_USERNAME: process.env.REDIS_USERNAME,
+        ADMIN_EMAIL: process.env.ADMIN_EMAIL,
         REDIS_PASSWORD: process.env.REDIS_PASSWORD,
         EMAIL_SENDER: {
             SMTP_PASS: process.env.SMTP_PASS,
@@ -64,7 +67,7 @@ const loadEnvVariables = () => {
             SMTP_HOST: process.env.SMTP_HOST,
             SMTP_USER: process.env.SMTP_USER,
             SMTP_FORM: process.env.SMTP_FORM,
-        }
+        },
     };
 };
 exports.envVarse = loadEnvVariables();

@@ -10,13 +10,28 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.OrderService = void 0;
+// order.service.ts
+const sendEmail_1 = require("../../utils/sendEmail");
 const order_model_1 = require("./order.model");
 const generateTrackingId = () => `EK-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
 const createOrderIntoDB = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     const trackingId = generateTrackingId();
     const orderData = Object.assign(Object.assign({}, payload), { trackingId, status: "Pending", paymentStatus: "Pending" });
-    console.log("📦 Creating order:", orderData); // ডিবাগ
+    console.log("📦 Creating order:", orderData);
     const result = yield order_model_1.OrderModel.create(orderData);
+    // ✅ অর্ডার তৈরি হওয়ার পর ইমেইল পাঠান
+    try {
+        // ✅ ১. ইউজারকে কনফার্মেশন ইমেইল
+        yield (0, sendEmail_1.sendOrderConfirmation)(result);
+        console.log("✅ User confirmation email sent");
+        // ✅ ২. অ্যাডমিনকে নোটিফিকেশন ইমেইল
+        yield (0, sendEmail_1.sendAdminNotification)(result);
+        console.log("✅ Admin notification email sent");
+    }
+    catch (emailError) {
+        console.error("❌ Email sending failed:", emailError);
+        // ইমেইল ফেল করলেও অর্ডার তৈরি হবে
+    }
     return result;
 });
 const getAllOrdersFromDB = () => __awaiter(void 0, void 0, void 0, function* () {
