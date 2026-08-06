@@ -6,13 +6,16 @@ import { envVarse } from "../config/env";
 import AppError from "../errorHelper/AppError";
 
 const transporter = nodemailer.createTransport({
-    secure: true,
+    secure: false,
     auth: {
         user: envVarse.EMAIL_SENDER.SMTP_USER,
         pass: envVarse.EMAIL_SENDER.SMTP_PASS
     },
     port: Number(envVarse.EMAIL_SENDER.SMTP_PORT),
-    host: envVarse.EMAIL_SENDER.SMTP_HOST
+    host: envVarse.EMAIL_SENDER.SMTP_HOST,
+    tls: {
+        rejectUnauthorized: false 
+    }
 })
 
 interface SendEmailOptions {

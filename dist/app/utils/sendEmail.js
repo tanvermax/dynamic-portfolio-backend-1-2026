@@ -20,13 +20,16 @@ const path_1 = __importDefault(require("path"));
 const env_1 = require("../config/env");
 const AppError_1 = __importDefault(require("../errorHelper/AppError"));
 const transporter = nodemailer_1.default.createTransport({
-    secure: true,
+    secure: false,
     auth: {
         user: env_1.envVarse.EMAIL_SENDER.SMTP_USER,
         pass: env_1.envVarse.EMAIL_SENDER.SMTP_PASS
     },
     port: Number(env_1.envVarse.EMAIL_SENDER.SMTP_PORT),
-    host: env_1.envVarse.EMAIL_SENDER.SMTP_HOST
+    host: env_1.envVarse.EMAIL_SENDER.SMTP_HOST,
+    tls: {
+        rejectUnauthorized: false
+    }
 });
 const sendEmail = (_a) => __awaiter(void 0, [_a], void 0, function* ({ to, subject, templateName, templateData, attachments }) {
     try {

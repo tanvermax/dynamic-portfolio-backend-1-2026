@@ -13,12 +13,12 @@ app.use(express.urlencoded({ extended: true }));
 
 // ১. অনুমোদিত অরিজিনগুলোর লিস্ট (Live + Local)
 const allowedOrigins = [
-   "http://localhost:5000",
+  "http://localhost:5000",
   "http://localhost:3000",
   "http://ekdaam.com",
   "https://ekdaam.com",
- 
 ];
+
 
 // ২. স্ট্যান্ডার্ড CORS মিডলওয়্যার (OPTIONS সহ)
 app.use(
@@ -29,6 +29,7 @@ app.use(
   }),
 );
 
+
 // ৩. ডায়নামিক কাস্টম হেডার মিডলওয়্যার (মোবাইল এবং লোকালহোস্টের CORS ফিক্স)
 app.use((req, res, next) => {
   const origin = req.headers.origin as string;
@@ -37,13 +38,21 @@ app.use((req, res, next) => {
   if (allowedOrigins.includes(origin)) {
     res.header("Access-Control-Allow-Origin", origin);
   }
-  
-  res.header("Access-Control-Allow-Credentials", "true");
-  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,PATCH,OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization");
-  
 
-  res.header("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.header(
+    "Access-Control-Allow-Methods",
+    "GET,POST,PUT,DELETE,PATCH,OPTIONS",
+  );
+  res.header(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization",
+  );
+
+  res.header(
+    "Cache-Control",
+    "no-store, no-cache, must-revalidate, proxy-revalidate",
+  );
   res.header("Pragma", "no-cache");
   res.header("Expires", "0");
   res.header("Surrogate-Control", "no-store");
