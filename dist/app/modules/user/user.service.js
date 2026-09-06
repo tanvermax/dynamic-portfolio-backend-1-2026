@@ -38,17 +38,13 @@ const createUser = (payload) => __awaiter(void 0, void 0, void 0, function* () {
     if (!password) {
         throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Password is required for registration");
     }
-    // Hash Password
     const hashedPassword = yield bcryptjs_1.default.hash(password, 10);
-    // Default credentials auth provider
     const authProvider = {
         provider: "creadentials",
         providerId: email,
     };
-    // If role is passed from frontend, use it; otherwise default to USER
     const userRole = role ? role : user_interface_1.Role.USER;
     const newUser = yield user_model_1.User.create(Object.assign({ email, password: hashedPassword, role: userRole, isVerified: true, auths: [authProvider] }, rest));
-    // Exclude password from returned document
     const userResponse = newUser.toObject();
     delete userResponse.password;
     return userResponse;
@@ -60,7 +56,22 @@ const getMe = (userId) => __awaiter(void 0, void 0, void 0, function* () {
     }
     return user;
 });
+const updateMe = (userId, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    // Restrict sensitive fields from being updated directly via this service
+    delete payload.role;
+    delete payload.password;
+    delete payload.email;
+    const updatedUser = yield user_model_1.User.findByIdAndUpdate(userId, payload, {
+        new: true,
+        runValidators: true,
+    }).select("-password");
+    if (!updatedUser) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User profile not found");
+    }
+    return updatedUser;
+});
 exports.userService = {
     createUser,
     getMe,
+    updateMe,
 };

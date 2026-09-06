@@ -7,6 +7,7 @@ var Role;
     Role["ADMIN"] = "ADMIN";
     Role["USER"] = "USER";
     Role["AGENT"] = "AGENT";
+    Role["CORPORATE_BUYER"] = "CORPORATE_BUYER";
 })(Role || (exports.Role = Role = {}));
 var IsActive;
 (function (IsActive) {

@@ -20,34 +20,37 @@ const passport_local_1 = require("passport-local");
 const user_interface_1 = require("../modules/user/user.interface");
 const user_model_1 = require("../modules/user/user.model");
 const env_1 = require("./env");
-// config/passport.ts বা আপনার passport ফাইলে
+// 1. Local Strategy (Email & Password Authentication)
 passport_1.default.use(new passport_local_1.Strategy({
     usernameField: "email",
-    passwordField: "password"
+    passwordField: "password",
 }, (email, password, done) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     try {
         const isUserExist = yield user_model_1.User.findOne({ email }).select("+password");
-        // ✅ ১. ইউজার না থাকলে সঠিকভাবে বার্তা পাঠান
+        // ১. ইউজার না থাকলে
         if (!isUserExist) {
             return done(null, false, { message: "User does not exist" });
         }
-        // ✅ ২. ইউজার ভেরিফাইড না হলে
-        // ✅ ৩. ইউজার ব্লক বা ইনঅ্যাক্টিভ হলে
-        if (isUserExist.isActive === user_interface_1.IsActive.BLOCKED || isUserExist.isActive === user_interface_1.IsActive.INACTIVE) {
-            return done(null, false, { message: `User account is ${isUserExist.isActive.toLowerCase()}` });
+        // ২. অ্যাকাউন্ট স্ট্যাটাস চেক (BLOCKED / INACTIVE)
+        if (isUserExist.isActive === user_interface_1.IsActive.BLOCKED ||
+            isUserExist.isActive === user_interface_1.IsActive.INACTIVE) {
+            return done(null, false, {
+                message: `User account is ${isUserExist.isActive.toLowerCase()}`,
+            });
         }
-        // ✅ ৪. ইউজার ডিলিটেড হলে
+        // ৩. অ্যাকাউন্ট ডিলিট করা আছে কিনা
         if (isUserExist.isDeleted) {
             return done(null, false, { message: "User account is deleted" });
         }
-        // ✅ ৫. গুগল লগইন বনাম পাসওয়ার্ড চেক
-        const isGoogleAuthenticated = isUserExist.auths.some(providerObjects => providerObjects.provider === "google");
+        // ৪. শুধু গুগল দিয়ে রেজিস্টার করা থাকলে এবং পাসওয়ার্ড সেট না থাকলে
+        const isGoogleAuthenticated = (_a = isUserExist.auths) === null || _a === void 0 ? void 0 : _a.some((providerObjects) => providerObjects.provider === "google");
         if (isGoogleAuthenticated && !isUserExist.password) {
             return done(null, false, {
-                message: "You have authenticated through Google. Please log in with Google."
+                message: "You authenticated via Google. Please log in with Google.",
             });
         }
-        // ✅ ৬. পাসওয়ার্ড ম্যাচ করা
+        // ৫. পাসওয়ার্ড ম্যাচ করা
         const isPasswordMatched = yield bcryptjs_1.default.compare(password, isUserExist.password);
         if (!isPasswordMatched) {
             return done(null, false, { message: "Password does not match" });
@@ -55,61 +58,69 @@ passport_1.default.use(new passport_local_1.Strategy({
         return done(null, isUserExist);
     }
     catch (error) {
-        console.log("Passport Strategy Error:", error);
+        console.log("Passport Local Strategy Error:", error);
         return done(error);
     }
 })));
+// 2. Google OAuth 2.0 Strategy
 passport_1.default.use(new passport_google_oauth20_1.Strategy({
     clientID: env_1.envVarse.GOOGLE_CLIENT_ID,
     clientSecret: env_1.envVarse.GOOGLE_CLIENT_SECRET,
-    callbackURL: env_1.envVarse.GOOGLE_CALL_BACK_URL
+    callbackURL: env_1.envVarse.GOOGLE_CALL_BACK_URL,
 }, (accessToken, refreshToken, profile, done) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+    var _a, _b, _c, _d;
     try {
         const email = (_a = profile.emails) === null || _a === void 0 ? void 0 : _a[0].value;
         if (!email) {
-            return done(null, false, { mesaage: "No email found" });
+            return done(null, false, { message: "No email found from Google profile" });
         }
         let isUserExist = yield user_model_1.User.findOne({ email });
-        if (isUserExist && !isUserExist.isVerified) {
-            // throw new AppError(httpStatus.BAD_REQUEST, "User is not verified")
-            // done("User is not verified")
-            return done(null, false, { message: "User is not verified" });
+        if (isUserExist) {
+            // ইউজার যদি ইনঅ্যাক্টিভ বা ব্লকড থাকে
+            if (isUserExist.isActive === user_interface_1.IsActive.BLOCKED ||
+                isUserExist.isActive === user_interface_1.IsActive.INACTIVE) {
+                return done(null, false, {
+                    message: `User account is ${isUserExist.isActive.toLowerCase()}`,
+                });
+            }
+            // ইউজার যদি ডিলিটেড থাকে
+            if (isUserExist.isDeleted) {
+                return done(null, false, { message: "User account is deleted" });
+            }
+            // যদি ইউজার আগে ইমেইল দিয়ে রেজিস্টার করে থাকে, তবে গুগল Auth Provider যোগ করা
+            const hasGoogleAuth = (_b = isUserExist.auths) === null || _b === void 0 ? void 0 : _b.some((auth) => auth.provider === "google");
+            if (!hasGoogleAuth) {
+                isUserExist.auths.push({
+                    provider: "google",
+                    providerId: profile.id,
+                });
+                yield isUserExist.save();
+            }
         }
-        if (isUserExist && (isUserExist.isActive === user_interface_1.IsActive.BLOCKED || isUserExist.isActive === user_interface_1.IsActive.INACTIVE)) {
-            // throw new AppError(httpStatus.BAD_REQUEST, `User is ${isUserExist.isActive}`)
-            done(`User is ${isUserExist.isActive}`);
-        }
-        if (isUserExist && isUserExist.isDeleted) {
-            return done(null, false, { message: "User is deleted" });
-            // done("User is deleted")
-        }
-        if (!isUserExist) {
+        else {
+            // নতুন ইউজার তৈরি
             isUserExist = yield user_model_1.User.create({
                 email,
                 name: profile.displayName,
-                picture: (_b = profile.photos) === null || _b === void 0 ? void 0 : _b[0].value,
+                picture: ((_d = (_c = profile.photos) === null || _c === void 0 ? void 0 : _c[0]) === null || _d === void 0 ? void 0 : _d.value) || null,
                 role: user_interface_1.Role.USER,
                 isVerified: true,
                 auths: [
                     {
                         provider: "google",
-                        providerId: profile.id
-                    }
-                ]
+                        providerId: profile.id,
+                    },
+                ],
             });
         }
         return done(null, isUserExist);
     }
     catch (error) {
-        console.log("Google Strategy Error", error);
+        console.log("Passport Google Strategy Error:", error);
         return done(error);
     }
 })));
-// frontend localhost:5173/login?redirect=/booking -> localhost:5000/api/v1/auth/google?redirect=/booking -> passport -> Google OAuth Consent -> gmail login -> successful -> callback url localhost:5000/api/v1/auth/google/callback -> db store -> token
-// Bridge == Google -> user db store -> token
-//Custom -> email , password, role : USER, name... -> registration -> DB -> 1 User create
-//Google -> req -> google -> successful : Jwt Token : Role , email -> DB - Store -> token - api access
+// 3. Serialization & Deserialization (JWT-based Auth-এর ক্ষেত্রে Session না থাকলেও সেইফটি মেইনটেইন করে)
 passport_1.default.serializeUser((user, done) => {
     done(null, user._id);
 });
@@ -119,7 +130,8 @@ passport_1.default.deserializeUser((id, done) => __awaiter(void 0, void 0, void 
         done(null, user);
     }
     catch (error) {
-        console.log(error);
+        console.log("Passport Deserialize Error:", error);
         done(error);
     }
 }));
+exports.default = passport_1.default;

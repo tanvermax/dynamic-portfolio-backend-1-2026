@@ -1,0 +1,14 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.QuotationRoutes = void 0;
+const express_1 = require("express");
+const quotation_controller_1 = require("./quotation.controller");
+const cheakAuth_1 = require("../../middleware/cheakAuth");
+const user_interface_1 = require("../user/user.interface");
+const validationRequest_1 = require("../../middleware/validationRequest");
+const quotation_validation_1 = require("./quotation.validation");
+const router = (0, express_1.Router)();
+router.post("/request", (0, validationRequest_1.validateRequest)(quotation_validation_1.createQuotationZodSchema), quotation_controller_1.quotationController.requestQuotation);
+router.get("/all", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), quotation_controller_1.quotationController.getAllQuotations);
+router.patch("/respond/:id", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), quotation_controller_1.quotationController.respondToQuotation);
+exports.QuotationRoutes = router;

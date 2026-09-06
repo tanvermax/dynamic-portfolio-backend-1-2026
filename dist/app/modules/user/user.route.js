@@ -10,4 +10,5 @@ const user_validation_1 = require("./user.validation");
 const router = (0, express_1.Router)();
 router.post("/register", (0, validationRequest_1.validateRequest)(user_validation_1.createUserZodSchema), user_controller_1.userController.createUser);
 router.get("/me", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), user_controller_1.userController.getMe);
+router.patch("/me", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), (0, validationRequest_1.validateRequest)(user_validation_1.updateMeZodSchema), user_controller_1.userController.updateMe);
 exports.UserRoutes = router;

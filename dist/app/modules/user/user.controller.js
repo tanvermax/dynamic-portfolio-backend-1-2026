@@ -36,7 +36,18 @@ const getMe = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0,
         data: user,
     });
 }));
+const updateMe = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const decodedToken = req.user;
+    const updatedUser = yield user_service_1.userService.updateMe(decodedToken.userId, req.body);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        message: "Profile updated successfully",
+        success: true,
+        data: updatedUser,
+    });
+}));
 exports.userController = {
     createUser,
     getMe,
+    updateMe,
 };

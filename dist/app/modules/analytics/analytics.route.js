@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AnalyticsRoutes = void 0;
+const express_1 = require("express");
+const analytics_controller_1 = require("./analytics.controller");
+const cheakAuth_1 = require("../../middleware/cheakAuth");
+const user_interface_1 = require("../user/user.interface");
+const router = (0, express_1.Router)();
+router.get("/dashboard-stats", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), analytics_controller_1.analyticsController.getAdminDashboardStats);
+exports.AnalyticsRoutes = router;
