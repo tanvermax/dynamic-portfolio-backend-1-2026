@@ -1,125 +1,73 @@
-import { productService } from './product.service';
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { Request, Response, NextFunction } from "express";
+import { Request, Response } from "express";
+import httpStatus from "http-status-codes";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendresponse";
-import { IProduct } from "./product.interface";
-import AppError from '../../errorHelper/AppError';
-import { deleteImageForCloudinary } from '../../config/cloudinary.config';
-import { JwtPayload } from 'jsonwebtoken';
-import { userService } from '../user/user.service';
+import { productService } from "./product.service";
 
+const createProduct = catchAsync(async (req: Request, res: Response) => {
+  const result = await productService.createProduct(req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.CREATED,
+    success: true,
+    message: "Product created successfully",
+    data: result,
+  });
+});
 
+const getAllProducts = catchAsync(async (req: Request, res: Response) => {
+  const result = await productService.getAllProducts(req.query);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Products fetched successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
 
-const creatProduct = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
+  const { identifier } = req.params;
+  
+  // Dynamic Check: ID vs Slug
+  const isMongoId = identifier.match(/^[0-9a-fA-F]{24}$/);
+  const result = isMongoId
+    ? await productService.getSingleProductById(identifier)
+    : await productService.getSingleProductBySlug(identifier);
 
-    // console.log(req.body)
-    if (!req.file?.path) {
-        throw new AppError(400, "Image upload failed");
-    }
-    const payload: IProduct = {
-        ...req.body,
-        images: req.file?.path || null
-    }
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Product details retrieved successfully",
+    data: result,
+  });
+});
 
+const updateProduct = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await productService.updateProduct(id, req.body);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Product updated successfully",
+    data: result,
+  });
+});
 
-    const product = await productService.createProduct(payload);
-    // console.log("product", product)
-    if (!product) {
-        // Clean up Cloudinary file if DB operation failed
-        await deleteImageForCloudinary(req.file?.path);
-    }
-    sendResponse(res, {
+const deleteProduct = catchAsync(async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const result = await productService.deleteProduct(id);
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Product deleted successfully",
+    data: result,
+  });
+});
 
-        statusCode: 201,
-        message: "product created successfully",
-        success: true,
-        data: product,
-    })
-})
-
-const getAllProduct = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const query = req.query;
-    // console.log("query from controller", query)
-    const result = await productService.getAllProduct(query as Record<string, string>);
-
-
-    sendResponse(res, {
-
-        statusCode: 201,
-        message: "all product retrive  successfully",
-        success: true,
-        data: result.data,
-        meta: result.meta
-    })
-})
-
-const updateProduct = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-
-    const id = req.params.id;
-
-    const payload: IProduct = {
-        ...req.body,
-        images: req.file?.path
-    }
-
-    const divison = await productService.updateproduct(id, payload);
-    
-    sendResponse(res, {
-        statusCode: 201,
-        message: "product updated successfully",
-        success: true,
-        data: divison,
-    })
-})
-
-const deleteProduct = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const product = await productService.deleteProduct(req.params.id)
-
-    sendResponse(res, {
-
-        statusCode: 201,
-        message: "product delete successfully",
-        success: true,
-        data: product,
-    })
-})
-
-const getproductdetails = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const product = await productService.getproductDetails(req.params.id)
-
-    // console.log("product 86", req.params.id)
-
-    sendResponse(res, {
-        statusCode: 201,
-        message: "product Details Retrive successfully",
-        success: true,
-        data: product,
-    })
-})
-
-const order = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-    const decodedToken = req.user as JwtPayload
-
-
-    // console.log("userresult", decodedToken.userId)
-// console.log(req.body);
-    const result = await productService.addToCartIntoDB(req.body, decodedToken.userId);
-
-    // console.log("product",cart)
-
-    sendResponse(res, {
-        statusCode: 201,
-        message: "Order placed successfully",
-        success: true,
-        data: result,
-    })
-})
-
-
-
-export const ProductController = {
-    creatProduct, order,
-    deleteProduct, getAllProduct,
-    updateProduct, getproductdetails
-}
+export const productController = {
+  createProduct,
+  getAllProducts,
+  getSingleProduct,
+  updateProduct,
+  deleteProduct,
+};

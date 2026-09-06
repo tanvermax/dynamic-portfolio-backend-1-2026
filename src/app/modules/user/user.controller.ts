@@ -28,7 +28,20 @@ const getMe = catchAsync(async (req: Request, res: Response, next: NextFunction)
   });
 });
 
+const updateMe = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
+  const decodedToken = req.user as JwtPayload;
+  const updatedUser = await userService.updateMe(decodedToken.userId, req.body);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    message: "Profile updated successfully",
+    success: true,
+    data: updatedUser,
+  });
+});
+
 export const userController = {
   createUser,
   getMe,
+  updateMe,
 };

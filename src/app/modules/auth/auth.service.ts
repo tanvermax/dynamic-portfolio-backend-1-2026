@@ -1,62 +1,47 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
-import httpStatus from 'http-status-codes';
+import httpStatus from "http-status-codes";
 import AppError from "../../errorHelper/AppError";
-import { IUser } from "../user/user.interface"
-import { User } from "../user/user.model"
-import bcryptjs from "bcryptjs"
-import Jwt from 'jsonwebtoken';
-import { generateToken } from '../../utils/jwt';
-import { envVarse } from '../../config/env';
-import { createNewAccessTokenWithrefreshtoken } from '../../utils/user.token';
+import { IUser } from "../user/user.interface";
+import { User } from "../user/user.model";
+import bcryptjs from "bcryptjs";
+import { createNewAccessTokenWithrefreshtoken } from "../../utils/user.token";
 
-const credentialsLogin = async (payoad: Partial<IUser>) => {
+const credentialsLogin = async (payload: Partial<IUser>) => {
+  const { email, password } = payload;
+  const isUserExist = await User.findOne({ email }).select("+password");
 
+  if (!isUserExist) {
+    throw new AppError(httpStatus.BAD_REQUEST, "User does not exist");
+  }
 
-    const { email, password } = payoad;
-    const IsUserExit = await User.findOne({ email })
+  if (!isUserExist.password) {
+    throw new AppError(httpStatus.BAD_REQUEST, "User password not found");
+  }
 
-    if (!IsUserExit) {
-        throw new AppError(httpStatus.BAD_REQUEST, "user des not exit")
-    }
+  const isPasswordMatch = await bcryptjs.compare(
+    password as string,
+    isUserExist.password
+  );
 
-    if (!IsUserExit.password) {
-        throw new AppError(httpStatus.BAD_REQUEST, "User password not found");
-    }
+  if (!isPasswordMatch) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Invalid password");
+  }
 
-    const isPasswordMatch = await bcryptjs.compare(password as string, IsUserExit.password);
+  const userObj = isUserExist.toObject();
+  delete userObj.password;
 
+  return userObj;
+};
 
-    if (!isPasswordMatch) {
-        throw new AppError(httpStatus.BAD_REQUEST, "user password does not macth")
-    }
-
-    const jwtPayload = {
-        email: IsUserExit.email,
-        role: IsUserExit.role,
-        userId: IsUserExit._id
-    }
-
-
-    const accesToken = generateToken(jwtPayload,
-        envVarse.JWT_ACCES_SECRET, envVarse.JWT_ACCES_EXPIRE
-    )
-
-    const { password: pass, ...rest } = IsUserExit;
-
-    return {
-        accesToken
-    }
-}
 const getNewAccessToken = async (refreshToken: string) => {
-    const newAccessToken = await createNewAccessTokenWithrefreshtoken(refreshToken)
+  const newAccessToken = await createNewAccessTokenWithrefreshtoken(refreshToken);
 
-    return {
-        accessToken: newAccessToken
-    }
-
-}
-
+  return {
+    accessToken: newAccessToken,
+  };
+};
 
 export const AuthService = {
-    credentialsLogin,getNewAccessToken
-}
+  credentialsLogin,
+  getNewAccessToken,
+};

@@ -15,8 +15,6 @@ app.use(express.urlencoded({ extended: true }));
 const allowedOrigins = [
   "http://localhost:5000",
   "http://localhost:3000",
-  "http://ekdaam.com",
-  "https://ekdaam.com",
 ];
 
 
@@ -73,7 +71,7 @@ app.use("/api/v1", router);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
-    message: "Welcome to ekdaam Database version 1 backend system",
+    message: "Welcome to SOLVEX Database version 1 backend system",
   });
 });
 

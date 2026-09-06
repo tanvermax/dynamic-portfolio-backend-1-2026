@@ -16,16 +16,13 @@ const createUser = async (payload: Partial<IUser>) => {
     throw new AppError(httpStatus.BAD_REQUEST, "Password is required for registration");
   }
 
-  // Hash Password
   const hashedPassword = await bcryptjs.hash(password, 10);
 
-  // Default credentials auth provider
   const authProvider: IAuthProvider = {
     provider: "creadentials",
     providerId: email as string,
   };
 
-  // If role is passed from frontend, use it; otherwise default to USER
   const userRole = role ? role : Role.USER;
 
   const newUser = await User.create({
@@ -37,7 +34,6 @@ const createUser = async (payload: Partial<IUser>) => {
     ...rest,
   });
 
-  // Exclude password from returned document
   const userResponse = newUser.toObject();
   delete userResponse.password;
 
@@ -52,7 +48,25 @@ const getMe = async (userId: string) => {
   return user;
 };
 
+const updateMe = async (userId: string, payload: Partial<IUser>) => {
+  // Restrict sensitive fields from being updated directly via this service
+  delete payload.role;
+  delete payload.password;
+  delete payload.email;
+
+  const updatedUser = await User.findByIdAndUpdate(userId, payload, {
+    new: true,
+    runValidators: true,
+  }).select("-password");
+
+  if (!updatedUser) {
+    throw new AppError(httpStatus.NOT_FOUND, "User profile not found");
+  }
+  return updatedUser;
+};
+
 export const userService = {
   createUser,
   getMe,
+  updateMe,
 };
