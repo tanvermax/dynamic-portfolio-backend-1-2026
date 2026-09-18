@@ -70,8 +70,77 @@ const updateMe = (userId, payload) => __awaiter(void 0, void 0, void 0, function
     }
     return updatedUser;
 });
+const getAllUsers = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (query = {}) {
+    const { search, role, status } = query;
+    const filter = { isDeleted: false };
+    if (role)
+        filter.role = role;
+    if (status)
+        filter.isActive = status;
+    if (search) {
+        filter.$or = [
+            { name: { $regex: search, $options: "i" } },
+            { email: { $regex: search, $options: "i" } },
+            { companyName: { $regex: search, $options: "i" } },
+        ];
+    }
+    const result = yield user_model_1.User.find(filter).select("-password").sort({ createdAt: -1 });
+    return result;
+});
+// 🔍 Get single user
+const getUserById = (id) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield user_model_1.User.findById(id).select("-password");
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    }
+    return user;
+});
+// ✏️ Update user
+const updateUser = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
+    // 🔥 Sensitive fields remove
+    delete payload.password;
+    delete payload.auths;
+    const user = yield user_model_1.User.findByIdAndUpdate(id, payload, {
+        new: true,
+        runValidators: true,
+    }).select("-password");
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    }
+    return user;
+});
+// 🔄 Change user role
+const changeUserRole = (id, role) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield user_model_1.User.findByIdAndUpdate(id, { role }, { new: true, runValidators: true }).select("-password");
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    }
+    return user;
+});
+// 🔄 Change user status
+const changeUserStatus = (id, status) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield user_model_1.User.findByIdAndUpdate(id, { isActive: status }, { new: true, runValidators: true }).select("-password");
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    }
+    return user;
+});
+// 🗑️ Delete user (soft delete)
+const deleteUser = (id) => __awaiter(void 0, void 0, void 0, function* () {
+    const user = yield user_model_1.User.findByIdAndUpdate(id, { isDeleted: true }, { new: true });
+    if (!user) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    }
+    return user;
+});
 exports.userService = {
     createUser,
     getMe,
     updateMe,
+    getAllUsers,
+    getUserById,
+    updateUser,
+    changeUserRole,
+    changeUserStatus,
+    deleteUser,
 };

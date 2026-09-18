@@ -8,6 +8,8 @@ const product_route_1 = require("../modules/product/product.route");
 const tracking_route_1 = require("../modules/tracking/tracking.route");
 const quotation_route_1 = require("../modules/quotation/quotation.route");
 const analytics_route_1 = require("../modules/analytics/analytics.route");
+const rfq_route_1 = require("../modules/rfq/rfq.route");
+const contact_route_1 = require("../modules/contact/contact.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -21,6 +23,11 @@ const moduleRoutes = [
     { path: "/tracking", route: tracking_route_1.TrackingRoutes },
     { path: "/quotations", route: quotation_route_1.QuotationRoutes },
     { path: "/analytics", route: analytics_route_1.AnalyticsRoutes },
+    {
+        path: "/rfq",
+        route: rfq_route_1.RFQRoutes
+    },
+    { path: "/contact", route: contact_route_1.ContactRoutes },
 ];
 moduleRoutes.forEach((route) => {
     {

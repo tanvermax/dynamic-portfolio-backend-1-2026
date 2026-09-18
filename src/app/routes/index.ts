@@ -5,6 +5,8 @@ import { ProductRoutes } from "../modules/product/product.route";
 import { TrackingRoutes } from "../modules/tracking/tracking.route";
 import { QuotationRoutes } from "../modules/quotation/quotation.route";
 import { AnalyticsRoutes } from "../modules/analytics/analytics.route";
+import { RFQRoutes } from "../modules/rfq/rfq.route";
+import { ContactRoutes } from "../modules/contact/contact.route";
 
 export const router = Router();
 
@@ -20,7 +22,13 @@ const moduleRoutes = [
   { path: "/tracking", route: TrackingRoutes },
   { path: "/quotations", route: QuotationRoutes },
   { path: "/analytics", route: AnalyticsRoutes },
- 
+   { 
+    path: "/rfq", 
+    route: RFQRoutes 
+  },
+  { path: "/contact", route: ContactRoutes },
+
+
 
 ];
 

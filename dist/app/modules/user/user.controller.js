@@ -47,8 +47,83 @@ const updateMe = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void
         data: updatedUser,
     });
 }));
+const getAllUsers = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const result = yield user_service_1.userService.getAllUsers(req.query);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "Users retrieved successfully",
+        data: result,
+    });
+}));
+// 🔍 Get single user
+const getUserById = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield user_service_1.userService.getUserById(id);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "User retrieved successfully",
+        data: result,
+    });
+}));
+// ✏️ Update user
+const updateUser = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const result = yield user_service_1.userService.updateUser(id, req.body);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "User updated successfully",
+        data: result,
+    });
+}));
+// 🔄 Change user role
+const changeUserRole = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const { role } = req.body;
+    console.log("🔍 changeUserRole - ID:", id);
+    console.log("🔍 changeUserRole - New Role:", role);
+    console.log("🔍 changeUserRole - Request Body:", req.body);
+    const result = yield user_service_1.userService.changeUserRole(id, role);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "User role updated successfully",
+        data: result,
+    });
+}));
+// 🔄 Change user status
+const changeUserStatus = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    const { status } = req.body;
+    const result = yield user_service_1.userService.changeUserStatus(id, status);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "User status updated successfully",
+        data: result,
+    });
+}));
+// 🗑️ Delete user (soft delete)
+const deleteUser = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { id } = req.params;
+    yield user_service_1.userService.deleteUser(id);
+    (0, sendresponse_1.sendResponse)(res, {
+        statusCode: http_status_codes_1.default.OK,
+        success: true,
+        message: "User deleted successfully",
+        data: null,
+    });
+}));
 exports.userController = {
     createUser,
     getMe,
     updateMe,
+    getAllUsers,
+    getUserById,
+    updateUser,
+    changeUserRole,
+    changeUserStatus,
+    deleteUser,
 };

@@ -25,6 +25,9 @@ const credentialsLogin = catchAsync(async (req: Request, res: Response, next: Ne
     const userObj = user.toObject ? user.toObject() : user;
     delete userObj.password;
 
+    console.log("🔍 userObj:", userObj);
+    console.log("🔍 userObj.role:", userObj.role);
+
     setAuthCookie(res, userTokens);
 
     sendResponse(res, {
