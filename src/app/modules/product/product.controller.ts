@@ -1,9 +1,11 @@
+// src/modules/product/product.controller.ts
 import { Request, Response } from "express";
 import httpStatus from "http-status-codes";
 import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendresponse";
 import { productService } from "./product.service";
 
+// 📝 Create
 const createProduct = catchAsync(async (req: Request, res: Response) => {
   const result = await productService.createProduct(req.body);
   sendResponse(res, {
@@ -14,6 +16,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// 📋 Get All
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   const result = await productService.getAllProducts(req.query);
   sendResponse(res, {
@@ -25,11 +28,12 @@ const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// 🔍 Get Single (ID or Slug)
 const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   const { identifier } = req.params;
-  
-  // Dynamic Check: ID vs Slug
-  const isMongoId = identifier.match(/^[0-9a-fA-F]{24}$/);
+
+  // 🔥 Check if MongoDB ObjectId or slug
+  const isMongoId = /^[0-9a-fA-F]{24}$/.test(identifier);
   const result = isMongoId
     ? await productService.getSingleProductById(identifier)
     : await productService.getSingleProductBySlug(identifier);
@@ -42,6 +46,7 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// ✏️ Update
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await productService.updateProduct(id, req.body);
@@ -53,6 +58,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+// 🗑️ Delete
 const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await productService.deleteProduct(id);

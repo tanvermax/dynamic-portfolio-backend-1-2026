@@ -1,23 +1,35 @@
+// src/modules/product/product.route.ts
 import { Router } from "express";
 import { productController } from "./product.controller";
 import { cheakAuth } from "../../middleware/cheakAuth";
 import { validateRequest } from "../../middleware/validationRequest";
 import { Role } from "../user/user.interface";
-import { createProductZodSchema, updateProductZodSchema } from "./product.validation";
+import {
+  createProductZodSchema,
+  updateProductZodSchema,
+} from "./product.validation";
 
 const router = Router();
 
-// Public Routes
+// ============================================
+// 🔓 PUBLIC ROUTES
+// ============================================
 router.get("/", productController.getAllProducts);
-router.get("/:identifier", productController.getSingleProduct);
 
-// Admin Only Routes
+// ============================================
+// 🔐 ADMIN ROUTES (specific আগে)
+// ============================================
 router.post(
-  "/",
+  "/create",   // 🔥 "/create" route use করুন, "/" নয়
   cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
   validateRequest(createProductZodSchema),
   productController.createProduct
 );
+
+// ============================================
+// ⚠️ DYNAMIC ROUTES (সবার শেষে)
+// ============================================
+router.get("/:identifier", productController.getSingleProduct);
 
 router.patch(
   "/:id",

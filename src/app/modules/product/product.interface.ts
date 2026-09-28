@@ -1,30 +1,37 @@
-import { Model, Types } from "mongoose";
-
-export interface IBulkDiscount {
-  minQuantity: number;
-  discountPercentage: number;
-}
+// src/modules/product/product.interface.ts
+import { Types } from "mongoose";
 
 export interface IProduct {
   _id?: Types.ObjectId;
-  title: string;
+  name: string;
   slug: string;
-  sku: string; // Stock Keeping Unit (Unique Industrial ID)
-  description: string;
-  category: string; // e.g., "Safety Gear", "Raw Materials", "Heavy Machinery"
-  subCategory?: string;
-  brand?: string;
-  unit: string; // e.g., "Pcs", "Kg", "Meter", "Box", "Ton"
+  sku?: string;
+  description?: string;
+  shortDescription?: string;
+  
+  // 🔥 NEW: Category References
+  categoryId: Types.ObjectId;      // Main Category
+  subcategoryId: Types.ObjectId;   // Sub Category
+  
   price: number;
+  discountPrice?: number;
+  unit?: string;
+  moq?: number;                    // Minimum Order Quantity
+  
   stock: number;
-  minOrderQuantity: number; // Minimum Quantity for B2B Order
-  bulkDiscounts?: IBulkDiscount[];
+  isInStock: boolean;
+  isFeatured: boolean;
+  
   images: string[];
-  specifications?: Record<string, string>; // Dynamic key-value pairs (e.g. Voltage, Weight, Material)
-  isFeatured?: boolean;
-  isAvailable?: boolean;
+  specifications?: { key: string; value: string }[];
+  tags?: string[];
+  
+  brand?: string;
+  origin?: string;
+  
+  isActive: boolean;
+  isDeleted: boolean;
+  
   createdAt?: Date;
   updatedAt?: Date;
 }
-
-export type ProductModel = Model<IProduct, Record<string, unknown>>;
