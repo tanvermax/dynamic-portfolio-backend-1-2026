@@ -5,9 +5,31 @@ import { catchAsync } from "../../utils/catchAsync";
 import { sendResponse } from "../../utils/sendresponse";
 import { productService } from "./product.service";
 
-// 📝 Create
+// 📝 Create Product
 const createProduct = catchAsync(async (req: Request, res: Response) => {
-  const result = await productService.createProduct(req.body);
+  // 🔥 multer-storage-cloudinary automatically upload করে
+  // প্রতিটি file.path এ Cloudinary URL আছে
+  const files = req.files as Express.Multer.File[];
+  const imageUrls = files ? files.map((file) => file.path) : [];
+
+  // 🔥 Frontend থেকে existingImages (edit mode এ)
+  let existingImages: string[] = [];
+  if (req.body.existingImages) {
+    try {
+      existingImages = JSON.parse(req.body.existingImages);
+    } catch {
+      existingImages = [];
+    }
+  }
+
+  // 🔥 Payload
+  const payload = {
+    ...req.body,
+    images: [...existingImages, ...imageUrls],
+  };
+
+  const result = await productService.createProduct(payload);
+
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
@@ -16,7 +38,7 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// 📋 Get All
+// 📋 Get All Products
 const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   const result = await productService.getAllProducts(req.query);
   sendResponse(res, {
@@ -28,11 +50,9 @@ const getAllProducts = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// 🔍 Get Single (ID or Slug)
+// 🔍 Get Single Product
 const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   const { identifier } = req.params;
-
-  // 🔥 Check if MongoDB ObjectId or slug
   const isMongoId = /^[0-9a-fA-F]{24}$/.test(identifier);
   const result = isMongoId
     ? await productService.getSingleProductById(identifier)
@@ -46,10 +66,29 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ✏️ Update
+// ✏️ Update Product
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
-  const result = await productService.updateProduct(id, req.body);
+  const files = req.files as Express.Multer.File[];
+  const newImageUrls = files ? files.map((file) => file.path) : [];
+
+  // 🔥 Frontend থেকে existingImages
+  let existingImages: string[] = [];
+  if (req.body.existingImages) {
+    try {
+      existingImages = JSON.parse(req.body.existingImages);
+    } catch {
+      existingImages = [];
+    }
+  }
+
+  const payload = {
+    ...req.body,
+    images: [...existingImages, ...newImageUrls],
+  };
+
+  const result = await productService.updateProduct(id, payload);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
@@ -58,7 +97,7 @@ const updateProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// 🗑️ Delete
+// 🗑️ Delete Product
 const deleteProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const result = await productService.deleteProduct(id);

@@ -23,7 +23,7 @@ router.get(
 // ============================================
 router.post(
   "/create",
-  validateRequest(createSubcategoryZodSchema),
+//   validateRequest(createSubcategoryZodSchema),
   subcategoryController.createSubcategory
 );
 

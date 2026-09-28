@@ -8,6 +8,7 @@ import {
   createProductZodSchema,
   updateProductZodSchema,
 } from "./product.validation";
+import { multerUpload } from "../../config/multer.config";
 
 const router = Router();
 
@@ -17,23 +18,20 @@ const router = Router();
 router.get("/", productController.getAllProducts);
 
 // ============================================
-// 🔐 ADMIN ROUTES (specific আগে)
+// 🔐 ADMIN ROUTES
 // ============================================
 router.post(
-  "/create",   // 🔥 "/create" route use করুন, "/" নয়
+  "/create",
   cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  multerUpload.array("files", 5),   // 🔥 আপনার existing multerUpload
   validateRequest(createProductZodSchema),
   productController.createProduct
 );
 
-// ============================================
-// ⚠️ DYNAMIC ROUTES (সবার শেষে)
-// ============================================
-router.get("/:identifier", productController.getSingleProduct);
-
 router.patch(
   "/:id",
   cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  multerUpload.array("files", 5),   // 🔥 Existing middleware
   validateRequest(updateProductZodSchema),
   productController.updateProduct
 );
@@ -43,5 +41,10 @@ router.delete(
   cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
   productController.deleteProduct
 );
+
+// ============================================
+// ⚠️ DYNAMIC ROUTE (সবার শেষে)
+// ============================================
+router.get("/:identifier", productController.getSingleProduct);
 
 export const ProductRoutes = router;

@@ -1,4 +1,7 @@
 // src/modules/product/product.service.ts
+// 🔥 uploadImages function লাগবে না
+// শুধু rest of the code থাকবে
+
 import httpStatus from "http-status-codes";
 import AppError from "../../errorHelper/AppError";
 import { IProduct } from "./product.interface";
@@ -6,7 +9,7 @@ import { Product } from "./product.model";
 import { Category } from "../category/category.model";
 import { Subcategory } from "../subcategory/subcategory.model";
 
-// 🔥 Slug generator
+// Slug generator
 const createSlug = (name: string) => {
   return (
     name
@@ -21,7 +24,6 @@ const createSlug = (name: string) => {
 
 // 📝 Create Product
 const createProduct = async (payload: Partial<IProduct>) => {
-  // 🔥 Check SKU if provided
   if (payload.sku) {
     const isSkuExist = await Product.findOne({ sku: payload.sku });
     if (isSkuExist) {
@@ -32,13 +34,11 @@ const createProduct = async (payload: Partial<IProduct>) => {
     }
   }
 
-  // 🔥 Validate Category exists
   const category = await Category.findById(payload.categoryId);
   if (!category) {
     throw new AppError(httpStatus.NOT_FOUND, "Category not found");
   }
 
-  // 🔥 Validate Subcategory exists and belongs to that category
   const subcategory = await Subcategory.findById(payload.subcategoryId);
   if (!subcategory) {
     throw new AppError(httpStatus.NOT_FOUND, "Subcategory not found");
@@ -51,7 +51,6 @@ const createProduct = async (payload: Partial<IProduct>) => {
     );
   }
 
-  // 🔥 Generate slug
   payload.slug = createSlug(payload.name as string);
 
   const result = await Product.create(payload);
@@ -76,53 +75,32 @@ const getAllProducts = async (query: Record<string, unknown>) => {
     includeInactive,
   } = query;
 
-  const filter: Record<string, any> = {
-    isDeleted: false,
-  };
+  const filter: Record<string, any> = { isDeleted: false };
 
-  // 🔥 Only active products for public
-  if (includeInactive !== "true") {
-    filter.isActive = true;
-  }
+  if (includeInactive !== "true") filter.isActive = true;
 
-  // 🔥 Search
   if (searchTerm) {
     filter.$or = [
       { name: { $regex: searchTerm, $options: "i" } },
       { shortDescription: { $regex: searchTerm, $options: "i" } },
-      { description: { $regex: searchTerm, $options: "i" } },
       { sku: { $regex: searchTerm, $options: "i" } },
       { brand: { $regex: searchTerm, $options: "i" } },
-      { tags: { $in: [new RegExp(searchTerm as string, "i")] } },
     ];
   }
 
-  // 🔥 Category filter
   if (categoryId) filter.categoryId = categoryId;
-
-  // 🔥 Subcategory filter
   if (subcategoryId) filter.subcategoryId = subcategoryId;
-
-  // 🔥 Brand filter
   if (brand) filter.brand = brand;
-
-  // 🔥 Stock filter
   if (inStock === "true") filter.isInStock = true;
-
-  // 🔥 Featured filter
   if (isFeatured === "true") filter.isFeatured = true;
 
-  // 🔥 Price filter
   if (minPrice || maxPrice) {
     filter.price = {};
     if (minPrice) filter.price.$gte = Number(minPrice);
     if (maxPrice) filter.price.$lte = Number(maxPrice);
   }
 
-  // 🔥 Pagination
   const skip = (Number(page) - 1) * Number(limit);
-
-  // 🔥 Sorting
   const sortConditions: Record<string, 1 | -1> = {};
   sortConditions[sortBy as string] = sortOrder === "asc" ? 1 : -1;
 
@@ -146,38 +124,32 @@ const getAllProducts = async (query: Record<string, unknown>) => {
   };
 };
 
-// 🔍 Get Product by ID
+// 🔍 Get by ID
 const getSingleProductById = async (id: string) => {
   const product = await Product.findById(id)
     .populate("categoryId", "name slug")
     .populate("subcategoryId", "name slug");
 
-  if (!product) {
-    throw new AppError(httpStatus.NOT_FOUND, "Product not found");
-  }
+  if (!product) throw new AppError(httpStatus.NOT_FOUND, "Product not found");
   return product;
 };
 
-// 🔍 Get Product by Slug
+// 🔍 Get by Slug
 const getSingleProductBySlug = async (slug: string) => {
   const product = await Product.findOne({ slug })
     .populate("categoryId", "name slug")
     .populate("subcategoryId", "name slug");
 
-  if (!product) {
-    throw new AppError(httpStatus.NOT_FOUND, "Product not found");
-  }
+  if (!product) throw new AppError(httpStatus.NOT_FOUND, "Product not found");
   return product;
 };
 
 // ✏️ Update Product
 const updateProduct = async (id: string, payload: Partial<IProduct>) => {
-  // 🔥 If name changed, regenerate slug
   if (payload.name) {
     payload.slug = createSlug(payload.name);
   }
 
-  // 🔥 If subcategory changed, validate
   if (payload.subcategoryId && payload.categoryId) {
     const subcategory = await Subcategory.findById(payload.subcategoryId);
     if (!subcategory) {

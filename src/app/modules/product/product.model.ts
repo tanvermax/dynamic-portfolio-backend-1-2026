@@ -10,8 +10,18 @@ const specificationSchema = new Schema(
   { _id: false }
 );
 
+const dimensionSchema = new Schema(
+  {
+    length: { type: Number, default: 0 },
+    width: { type: Number, default: 0 },
+    height: { type: Number, default: 0 },
+  },
+  { _id: false }
+);
+
 const productSchema = new Schema<IProduct>(
   {
+    // Basic Info
     name: {
       type: String,
       required: [true, "Product name is required"],
@@ -26,18 +36,14 @@ const productSchema = new Schema<IProduct>(
     },
     sku: {
       type: String,
+      required: [true, "SKU is required"],
       trim: true,
+      unique: true,
     },
-    description: {
-      type: String,
-      trim: true,
-    },
-    shortDescription: {
-      type: String,
-      trim: true,
-    },
-    
-    // 🔥 NEW: Category References
+    shortDescription: { type: String, trim: true },
+    description: { type: String, trim: true },
+
+    // Categories
     categoryId: {
       type: Schema.Types.ObjectId,
       ref: "Category",
@@ -48,70 +54,55 @@ const productSchema = new Schema<IProduct>(
       ref: "Subcategory",
       required: [true, "Subcategory is required"],
     },
-    
-    price: {
-      type: Number,
-      required: true,
-      min: 0,
-    },
-    discountPrice: {
-      type: Number,
-      min: 0,
-    },
-    unit: {
-      type: String,
-      default: "piece",
-    },
-    moq: {
-      type: Number,
-      default: 1,
-    },
-    
-    stock: {
-      type: Number,
-      default: 0,
-      min: 0,
-    },
-    isInStock: {
-      type: Boolean,
-      default: true,
-    },
-    isFeatured: {
-      type: Boolean,
-      default: false,
-    },
-    
-    images: {
-      type: [String],
-      default: [],
-    },
-    specifications: {
-      type: [specificationSchema],
-      default: [],
-    },
-    tags: {
-      type: [String],
-      default: [],
-    },
-    
-    brand: String,
-    origin: String,
-    
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
-    isDeleted: {
-      type: Boolean,
-      default: false,
-    },
+
+    // Pricing
+    price: { type: Number, required: true, min: 0 },
+    discountPrice: { type: Number, min: 0 },
+    unit: { type: String, default: "piece" },
+    moq: { type: Number, default: 1, min: 1 },
+    taxRate: { type: Number, default: 0, min: 0, max: 100 },
+    isNegotiable: { type: Boolean, default: false },
+
+    // Stock
+    stock: { type: Number, default: 0, min: 0 },
+    isInStock: { type: Boolean, default: true },
+    leadTime: { type: Number, default: 7 },
+
+    // Media
+    images: { type: [String], default: [] },
+    videoUrl: { type: String },
+
+    // Specifications & Tags
+    specifications: { type: [specificationSchema], default: [] },
+    tags: { type: [String], default: [] },
+
+    // Shipping
+    weight: { type: Number, default: 0 },
+    dimensions: { type: dimensionSchema, default: () => ({}) },
+    unitsPerCarton: { type: Number, default: 1 },
+
+    // B2B Specific
+    brand: { type: String, default: "No Brand" },
+    origin: { type: String },
+    sampleAvailable: { type: Boolean, default: false },
+    customizationAvailable: { type: Boolean, default: false },
+    warranty: { type: String },
+    availableForRFQ: { type: Boolean, default: true },
+
+    // SEO
+    metaTitle: { type: String },
+    metaDescription: { type: String },
+
+    // Status
+    isActive: { type: Boolean, default: true },
+    isFeatured: { type: Boolean, default: false },
+    isDeleted: { type: Boolean, default: false },
+    views: { type: Number, default: 0 },
   },
-  {
-    timestamps: true,
-  }
+  { timestamps: true }
 );
 
-// 🔥 Auto-generate slug
+// 🔥 Auto slug
 productSchema.pre("validate", function (next) {
   if (this.name && !this.slug) {
     this.slug =
@@ -121,7 +112,7 @@ productSchema.pre("validate", function (next) {
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "") +
       "-" +
-      Math.random().toString(36).substring(2, 6);
+      Date.now().toString().slice(-4);
   }
   next();
 });

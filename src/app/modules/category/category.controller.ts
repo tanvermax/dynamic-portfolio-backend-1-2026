@@ -7,7 +7,10 @@ import { categoryService } from "./category.service";
 
 // 📝 Create Category
 const createCategory = catchAsync(async (req: Request, res: Response) => {
+
+
   const result = await categoryService.createCategory(req.body);
+
   sendResponse(res, {
     statusCode: httpStatus.CREATED,
     success: true,
