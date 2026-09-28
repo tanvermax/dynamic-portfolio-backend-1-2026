@@ -1,5 +1,4 @@
 // src/modules/product/product.service.ts
-// 🔥 uploadImages function লাগবে না
 // শুধু rest of the code থাকবে
 
 import httpStatus from "http-status-codes";

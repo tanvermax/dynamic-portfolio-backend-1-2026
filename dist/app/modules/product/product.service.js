@@ -1,4 +1,6 @@
 "use strict";
+// src/modules/product/product.service.ts
+// শুধু rest of the code থাকবে
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -16,40 +18,66 @@ exports.productService = void 0;
 const http_status_codes_1 = __importDefault(require("http-status-codes"));
 const AppError_1 = __importDefault(require("../../errorHelper/AppError"));
 const product_model_1 = require("./product.model");
-// Slug generator utility
-const createSlug = (title) => {
-    return title
+const category_model_1 = require("../category/category.model");
+const subcategory_model_1 = require("../subcategory/subcategory.model");
+// Slug generator
+const createSlug = (name) => {
+    return (name
         .toLowerCase()
-        .replace(/[^a-z0-9 -]/g, "")
-        .replace(/\s+/g, "-")
-        .replace(/-+/g, "-") + "-" + Date.now().toString().slice(-4);
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") +
+        "-" +
+        Date.now().toString().slice(-4));
 };
+// 📝 Create Product
 const createProduct = (payload) => __awaiter(void 0, void 0, void 0, function* () {
-    const isSkuExist = yield product_model_1.Product.findOne({ sku: payload.sku });
-    if (isSkuExist) {
-        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Product with this SKU already exists!");
+    var _a;
+    if (payload.sku) {
+        const isSkuExist = yield product_model_1.Product.findOne({ sku: payload.sku });
+        if (isSkuExist) {
+            throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Product with this SKU already exists!");
+        }
     }
-    payload.slug = createSlug(payload.title);
+    const category = yield category_model_1.Category.findById(payload.categoryId);
+    if (!category) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Category not found");
+    }
+    const subcategory = yield subcategory_model_1.Subcategory.findById(payload.subcategoryId);
+    if (!subcategory) {
+        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Subcategory not found");
+    }
+    if (subcategory.categoryId.toString() !== ((_a = payload.categoryId) === null || _a === void 0 ? void 0 : _a.toString())) {
+        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Subcategory does not belong to the selected category");
+    }
+    payload.slug = createSlug(payload.name);
     const result = yield product_model_1.Product.create(payload);
     return result;
 });
+// 📋 Get All Products (with filters)
 const getAllProducts = (query) => __awaiter(void 0, void 0, void 0, function* () {
-    const { searchTerm, category, brand, minPrice, maxPrice, page = 1, limit = 10, sortBy = "createdAt", sortOrder = "desc" } = query;
-    const filter = { isAvailable: true };
-    // Text Search
+    const { searchTerm, categoryId, subcategoryId, brand, minPrice, maxPrice, inStock, isFeatured, page = 1, limit = 10, sortBy = "createdAt", sortOrder = "desc", includeInactive, } = query;
+    const filter = { isDeleted: false };
+    if (includeInactive !== "true")
+        filter.isActive = true;
     if (searchTerm) {
         filter.$or = [
-            { title: { $regex: searchTerm, $options: "i" } },
-            { category: { $regex: searchTerm, $options: "i" } },
-            { brand: { $regex: searchTerm, $options: "i" } },
+            { name: { $regex: searchTerm, $options: "i" } },
+            { shortDescription: { $regex: searchTerm, $options: "i" } },
             { sku: { $regex: searchTerm, $options: "i" } },
+            { brand: { $regex: searchTerm, $options: "i" } },
         ];
     }
-    if (category)
-        filter.category = category;
+    if (categoryId)
+        filter.categoryId = categoryId;
+    if (subcategoryId)
+        filter.subcategoryId = subcategoryId;
     if (brand)
         filter.brand = brand;
-    // Price Filtering
+    if (inStock === "true")
+        filter.isInStock = true;
+    if (isFeatured === "true")
+        filter.isFeatured = true;
     if (minPrice || maxPrice) {
         filter.price = {};
         if (minPrice)
@@ -61,6 +89,8 @@ const getAllProducts = (query) => __awaiter(void 0, void 0, void 0, function* ()
     const sortConditions = {};
     sortConditions[sortBy] = sortOrder === "asc" ? 1 : -1;
     const products = yield product_model_1.Product.find(filter)
+        .populate("categoryId", "name slug")
+        .populate("subcategoryId", "name slug")
         .sort(sortConditions)
         .skip(skip)
         .limit(Number(limit));
@@ -75,35 +105,52 @@ const getAllProducts = (query) => __awaiter(void 0, void 0, void 0, function* ()
         data: products,
     };
 });
+// 🔍 Get by ID
 const getSingleProductById = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const product = yield product_model_1.Product.findById(id);
-    if (!product) {
+    const product = yield product_model_1.Product.findById(id)
+        .populate("categoryId", "name slug")
+        .populate("subcategoryId", "name slug");
+    if (!product)
         throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Product not found");
-    }
     return product;
 });
+// 🔍 Get by Slug
 const getSingleProductBySlug = (slug) => __awaiter(void 0, void 0, void 0, function* () {
-    const product = yield product_model_1.Product.findOne({ slug });
-    if (!product) {
+    const product = yield product_model_1.Product.findOne({ slug })
+        .populate("categoryId", "name slug")
+        .populate("subcategoryId", "name slug");
+    if (!product)
         throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Product not found");
-    }
     return product;
 });
+// ✏️ Update Product
 const updateProduct = (id, payload) => __awaiter(void 0, void 0, void 0, function* () {
-    if (payload.title) {
-        payload.slug = createSlug(payload.title);
+    if (payload.name) {
+        payload.slug = createSlug(payload.name);
+    }
+    if (payload.subcategoryId && payload.categoryId) {
+        const subcategory = yield subcategory_model_1.Subcategory.findById(payload.subcategoryId);
+        if (!subcategory) {
+            throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Subcategory not found");
+        }
+        if (subcategory.categoryId.toString() !== payload.categoryId.toString()) {
+            throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "Subcategory does not belong to the selected category");
+        }
     }
     const updatedProduct = yield product_model_1.Product.findByIdAndUpdate(id, payload, {
         new: true,
         runValidators: true,
-    });
+    })
+        .populate("categoryId", "name slug")
+        .populate("subcategoryId", "name slug");
     if (!updatedProduct) {
         throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Product not found to update");
     }
     return updatedProduct;
 });
+// 🗑️ Delete Product (Soft Delete)
 const deleteProduct = (id) => __awaiter(void 0, void 0, void 0, function* () {
-    const deletedProduct = yield product_model_1.Product.findByIdAndUpdate(id, { isAvailable: false }, { new: true });
+    const deletedProduct = yield product_model_1.Product.findByIdAndUpdate(id, { isDeleted: true, isActive: false }, { new: true });
     if (!deletedProduct) {
         throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "Product not found");
     }

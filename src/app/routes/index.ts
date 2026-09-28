@@ -7,6 +7,8 @@ import { QuotationRoutes } from "../modules/quotation/quotation.route";
 import { AnalyticsRoutes } from "../modules/analytics/analytics.route";
 import { RFQRoutes } from "../modules/rfq/rfq.route";
 import { ContactRoutes } from "../modules/contact/contact.route";
+import { CategoryRoutes } from "../modules/category/category.route";
+import { SubcategoryRoutes } from "../modules/subcategory/subcategory.route";
 
 export const router = Router();
 
@@ -27,7 +29,8 @@ const moduleRoutes = [
     route: RFQRoutes 
   },
   { path: "/contact", route: ContactRoutes },
-
+{ path: "/categories", route: CategoryRoutes },        // 🔥 NEW
+  { path: "/subcategories", route: SubcategoryRoutes },  // 🔥 NEW
 
 
 ];

@@ -13,11 +13,7 @@ exports.validateRequest = void 0;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const validateRequest = (ZodSchema) => (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        // console.log("===== Before Parsing =====");
-        // console.log("req.body:", req.body);
-        // console.log("req.file:", req.file);
-        // console.log("==========================");
-        // req.body =JSON.parse(req.body.data || {}) || req.body
+        // 🔥 Form-data parsing (existing)
         if (req.body && req.body.data) {
             try {
                 req.body = JSON.parse(req.body.data);
@@ -31,8 +27,22 @@ const validateRequest = (ZodSchema) => (req, res, next) => __awaiter(void 0, voi
                 });
             }
         }
-        // Validate with Zod
-        req.body = yield ZodSchema.parseAsync(req.body || {});
+        // 🔥 Check if schema has "body" key
+        const schemaKeys = Object.keys(ZodSchema.shape);
+        const hasBodyKey = schemaKeys.includes("body");
+        if (hasBodyKey) {
+            // 🔥 Wrapper format — wrap body/params/query
+            const parsed = yield ZodSchema.parseAsync({
+                body: req.body || {},
+                params: req.params || {},
+                query: req.query || {},
+            });
+            req.body = parsed.body;
+        }
+        else {
+            // 🔥 Direct format — সরাসরি body validate
+            req.body = yield ZodSchema.parseAsync(req.body || {});
+        }
         next();
     }
     catch (error) {

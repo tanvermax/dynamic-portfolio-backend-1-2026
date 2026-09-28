@@ -4,21 +4,49 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.updateProductZodSchema = exports.createProductZodSchema = void 0;
+// src/modules/product/product.validation.ts
 const zod_1 = __importDefault(require("zod"));
 exports.createProductZodSchema = zod_1.default.object({
-    title: zod_1.default.string({ message: "Product title is required" }).min(3),
-    sku: zod_1.default.string({ message: "SKU is required" }),
-    description: zod_1.default.string({ message: "Description is required" }),
-    category: zod_1.default.string({ message: "Category is required" }),
-    subCategory: zod_1.default.string().optional(),
+    name: zod_1.default.string().min(2, "Product name is required"),
+    slug: zod_1.default.string().optional(),
+    sku: zod_1.default.string().min(1, "SKU is required"),
+    shortDescription: zod_1.default.string().optional(),
+    description: zod_1.default.string().optional(),
+    categoryId: zod_1.default.string().min(1, "Category is required"),
+    subcategoryId: zod_1.default.string().min(1, "Subcategory is required"),
+    price: zod_1.default.number().min(0, "Price must be positive"),
+    discountPrice: zod_1.default.number().min(0).optional(),
+    unit: zod_1.default.string().default("piece"),
+    moq: zod_1.default.number().min(1).default(1),
+    taxRate: zod_1.default.number().min(0).max(100).optional(),
+    isNegotiable: zod_1.default.boolean().default(false),
+    stock: zod_1.default.number().min(0).default(0),
+    isInStock: zod_1.default.boolean().default(true),
+    leadTime: zod_1.default.number().optional(),
+    images: zod_1.default.array(zod_1.default.string()).default([]),
+    videoUrl: zod_1.default.string().optional(),
+    specifications: zod_1.default
+        .array(zod_1.default.object({ key: zod_1.default.string(), value: zod_1.default.string() }))
+        .optional(),
+    tags: zod_1.default.array(zod_1.default.string()).optional(),
+    weight: zod_1.default.number().optional(),
+    dimensions: zod_1.default
+        .object({
+        length: zod_1.default.number().default(0),
+        width: zod_1.default.number().default(0),
+        height: zod_1.default.number().default(0),
+    })
+        .optional(),
+    unitsPerCarton: zod_1.default.number().optional(),
     brand: zod_1.default.string().optional(),
-    unit: zod_1.default.string().optional().default("Pcs"),
-    price: zod_1.default.number().positive({ message: "Price must be greater than 0" }),
-    stock: zod_1.default.number().min(0, { message: "Stock cannot be negative" }),
-    minOrderQuantity: zod_1.default.number().min(1).optional().default(1),
-    images: zod_1.default.array(zod_1.default.string().url({ message: "Image must be a valid URL" })).min(1),
-    specifications: zod_1.default.record(zod_1.default.string(), zod_1.default.any()).optional(),
-    isFeatured: zod_1.default.boolean().optional(),
-    isAvailable: zod_1.default.boolean().optional(),
+    origin: zod_1.default.string().optional(),
+    sampleAvailable: zod_1.default.boolean().default(false),
+    customizationAvailable: zod_1.default.boolean().default(false),
+    warranty: zod_1.default.string().optional(),
+    availableForRFQ: zod_1.default.boolean().default(true),
+    metaTitle: zod_1.default.string().optional(),
+    metaDescription: zod_1.default.string().optional(),
+    isActive: zod_1.default.boolean().default(true),
+    isFeatured: zod_1.default.boolean().default(false),
 });
 exports.updateProductZodSchema = exports.createProductZodSchema.partial();

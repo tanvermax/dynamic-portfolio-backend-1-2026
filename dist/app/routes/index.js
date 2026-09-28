@@ -10,6 +10,8 @@ const quotation_route_1 = require("../modules/quotation/quotation.route");
 const analytics_route_1 = require("../modules/analytics/analytics.route");
 const rfq_route_1 = require("../modules/rfq/rfq.route");
 const contact_route_1 = require("../modules/contact/contact.route");
+const category_route_1 = require("../modules/category/category.route");
+const subcategory_route_1 = require("../modules/subcategory/subcategory.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -28,6 +30,8 @@ const moduleRoutes = [
         route: rfq_route_1.RFQRoutes
     },
     { path: "/contact", route: contact_route_1.ContactRoutes },
+    { path: "/categories", route: category_route_1.CategoryRoutes }, // 🔥 NEW
+    { path: "/subcategories", route: subcategory_route_1.SubcategoryRoutes }, // 🔥 NEW
 ];
 moduleRoutes.forEach((route) => {
     {
