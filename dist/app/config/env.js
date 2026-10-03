@@ -32,6 +32,10 @@ const loadEnvVariables = () => {
         "SMTP_USER",
         "SMTP_FORM",
         "ADMIN_EMAIL",
+        "JWT_ACCESS_SECRET",
+        "JWT_ACCESS_EXPIRE",
+        "JWT_REFRESH_SECRET",
+        "JWT_REFRESH_EXPIRE"
     ];
     requiredEnvVariable.forEach((key) => {
         if (!process.env[key]) {
@@ -45,6 +49,10 @@ const loadEnvVariables = () => {
         NODE_ENV: process.env.NODE_ENV,
         BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE,
         JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE,
+        JWT_ACCESS_SECRET: process.env.JWT_ACCES_EXPIRE,
+        JWT_ACCESS_EXPIRE: process.env.JWT_ACCES_EXPIRE,
+        JWT_REFRESH_SECRET: process.env.JWT_ACCES_EXPIRE,
+        JWT_REFRESH_EXPIRE: process.env.JWT_ACCES_EXPIRE,
         JWT_ACCES_SECRET: process.env.JWT_ACCES_SECRET,
         CLOUDINARY: {
             CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,

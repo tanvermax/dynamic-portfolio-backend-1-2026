@@ -28,6 +28,8 @@ const createProduct = catchAsync(async (req: Request, res: Response) => {
     images: [...existingImages, ...imageUrls],
   };
 
+  console.log("payload",payload);
+
   const result = await productService.createProduct(payload);
 
   sendResponse(res, {
@@ -66,26 +68,55 @@ const getSingleProduct = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
-// ✏️ Update Product
+
+
+
+// src/modules/product/product.controller.ts
+
 const updateProduct = catchAsync(async (req: Request, res: Response) => {
   const { id } = req.params;
   const files = req.files as Express.Multer.File[];
   const newImageUrls = files ? files.map((file) => file.path) : [];
 
-  // 🔥 Frontend থেকে existingImages
+  // 🔥 DB থেকে পুরনো product আনুন
+  const existingProduct = await productService.getSingleProductById(id);
+  if (!existingProduct) {
+    return sendResponse(res, {
+      statusCode: httpStatus.NOT_FOUND,
+      success: false,
+      message: "Product not found",
+      data: null,
+    });
+  }
+
+  // 🔥 existingImages parse করুন
   let existingImages: string[] = [];
+
   if (req.body.existingImages) {
     try {
-      existingImages = JSON.parse(req.body.existingImages);
-    } catch {
-      existingImages = [];
+      const parsed = JSON.parse(req.body.existingImages);
+      existingImages = Array.isArray(parsed) ? parsed : [];
+      console.log("✅ existingImages from frontend:", existingImages);
+    } catch (e) {
+      console.error("❌ Failed to parse existingImages:", e);
+      existingImages = existingProduct.images || [];
     }
+  } else {
+    // 🔥 🔥 KEY FIX: না আসলে DB থেকে আনুন
+    existingImages = existingProduct.images || [];
+    console.log("⚠️ existingImages missing — using DB images:", existingImages);
   }
+
+  // 🔥 Final images
+  const finalImages = [...existingImages, ...newImageUrls];
 
   const payload = {
     ...req.body,
-    images: [...existingImages, ...newImageUrls],
+    images: finalImages,
   };
+
+  // 🔥 existingImages cleanup
+  delete payload.existingImages;
 
   const result = await productService.updateProduct(id, payload);
 

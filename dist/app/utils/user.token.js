@@ -12,45 +12,56 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.createNewAccessTokenWithrefreshtoken = exports.createUserToken = void 0;
+exports.createNewAccessTokenWithRefreshToken = exports.createUserToken = void 0;
 const http_status_codes_1 = __importDefault(require("http-status-codes"));
 const user_interface_1 = require("../modules/user/user.interface");
 const user_model_1 = require("../modules/user/user.model");
 const jwt_1 = require("./jwt");
 const env_1 = require("../config/env");
 const AppError_1 = __importDefault(require("../errorHelper/AppError"));
+// ============================================
+// 🔐 Create Access + Refresh Token (Login/Register)
+// ============================================
 const createUserToken = (user) => {
-    const JwtPayload = {
+    const jwtPayload = {
         role: user.role,
         userId: user._id,
         email: user.email,
     };
-    const accessToken = (0, jwt_1.generateToken)(JwtPayload, env_1.envVarse.JWT_ACCES_SECRET, env_1.envVarse.JWT_ACCES_EXPIRE);
-    const refreshToken = (0, jwt_1.generateToken)(JwtPayload, env_1.envVarse.JWT_ACCES_SECRET, env_1.envVarse.JWT_ACCES_EXPIRE);
+    // ✅ Access token — short lived, access secret দিয়ে
+    const accessToken = (0, jwt_1.generateToken)(jwtPayload, env_1.envVarse.JWT_ACCESS_SECRET, env_1.envVarse.JWT_ACCESS_EXPIRE);
+    // ✅ Refresh token — long lived, refresh secret দিয়ে
+    const refreshToken = (0, jwt_1.generateToken)(jwtPayload, env_1.envVarse.JWT_REFRESH_SECRET, env_1.envVarse.JWT_REFRESH_EXPIRE);
     return {
         accessToken,
         refreshToken,
     };
 };
 exports.createUserToken = createUserToken;
-const createNewAccessTokenWithrefreshtoken = (refreshToken) => __awaiter(void 0, void 0, void 0, function* () {
-    const verifiedRefresfToken = (0, jwt_1.verifyToken)(refreshToken, env_1.envVarse.JWT_ACCES_SECRET);
-    const IsUserExit = yield user_model_1.User.findOne({ email: verifiedRefresfToken.email });
-    if (!IsUserExit) {
+// ============================================
+// 🔄 Generate New Access Token from Refresh Token
+// ============================================
+const createNewAccessTokenWithRefreshToken = (refreshToken) => __awaiter(void 0, void 0, void 0, function* () {
+    // ✅ Refresh token verify — REFRESH secret দিয়ে
+    const verifiedRefreshToken = (0, jwt_1.verifyToken)(refreshToken, env_1.envVarse.JWT_REFRESH_SECRET);
+    const isUserExist = yield user_model_1.User.findOne({ email: verifiedRefreshToken.email });
+    if (!isUserExist) {
         throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "User not found");
     }
-    if (IsUserExit.isActive === user_interface_1.IsActive.BLOCKED || IsUserExit.isActive === user_interface_1.IsActive.INACTIVE) {
-        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, `User not found ${user_interface_1.IsActive}`);
+    if (isUserExist.isActive === user_interface_1.IsActive.BLOCKED ||
+        isUserExist.isActive === user_interface_1.IsActive.INACTIVE) {
+        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, `User is ${isUserExist.isActive}`);
     }
-    if (IsUserExit.isDeleted) {
-        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, `User not found ${IsUserExit}`);
+    if (isUserExist.isDeleted) {
+        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "User is deleted");
     }
-    const JwtPayload = {
-        role: IsUserExit.role,
-        email: IsUserExit.email,
-        userId: IsUserExit._id
+    const jwtPayload = {
+        role: isUserExist.role,
+        email: isUserExist.email,
+        userId: isUserExist._id,
     };
-    const accesstoken = (0, jwt_1.generateToken)(JwtPayload, env_1.envVarse.JWT_ACCES_SECRET, env_1.envVarse.JWT_ACCES_EXPIRE);
-    return accesstoken;
+    // ✅ নতুন access token — ACCESS secret দিয়ে
+    const accessToken = (0, jwt_1.generateToken)(jwtPayload, env_1.envVarse.JWT_ACCESS_SECRET, env_1.envVarse.JWT_ACCESS_EXPIRE);
+    return accessToken;
 });
-exports.createNewAccessTokenWithrefreshtoken = createNewAccessTokenWithrefreshtoken;
+exports.createNewAccessTokenWithRefreshToken = createNewAccessTokenWithRefreshToken;

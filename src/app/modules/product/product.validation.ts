@@ -18,7 +18,7 @@ export const createProductZodSchema = z.object({
   taxRate: z.number().min(0).max(100).optional(),
   isNegotiable: z.boolean().default(false),
 
-  stock: z.number().min(0).default(0),
+  stock: z.number().min(0).default(50),
   isInStock: z.boolean().default(true),
   leadTime: z.number().optional(),
 
@@ -54,4 +54,10 @@ export const createProductZodSchema = z.object({
   isFeatured: z.boolean().default(false),
 });
 
-export const updateProductZodSchema = createProductZodSchema.partial();
+// src/modules/product/product.validation.ts
+
+export const updateProductZodSchema = createProductZodSchema
+  .partial()
+  .extend({
+    existingImages: z.string().optional(),  // 🔥 ADD THIS
+  });

@@ -37,7 +37,7 @@ const credentialsLogin = (payload) => __awaiter(void 0, void 0, void 0, function
     return userObj;
 });
 const getNewAccessToken = (refreshToken) => __awaiter(void 0, void 0, void 0, function* () {
-    const newAccessToken = yield (0, user_token_1.createNewAccessTokenWithrefreshtoken)(refreshToken);
+    const newAccessToken = yield (0, user_token_1.createNewAccessTokenWithRefreshToken)(refreshToken);
     return {
         accessToken: newAccessToken,
     };

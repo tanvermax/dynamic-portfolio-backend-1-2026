@@ -4,7 +4,7 @@ import AppError from "../../errorHelper/AppError";
 import { IUser } from "../user/user.interface";
 import { User } from "../user/user.model";
 import bcryptjs from "bcryptjs";
-import { createNewAccessTokenWithrefreshtoken } from "../../utils/user.token";
+import { createNewAccessTokenWithRefreshToken } from "../../utils/user.token";
 
 const credentialsLogin = async (payload: Partial<IUser>) => {
   const { email, password } = payload;
@@ -34,7 +34,7 @@ const credentialsLogin = async (payload: Partial<IUser>) => {
 };
 
 const getNewAccessToken = async (refreshToken: string) => {
-  const newAccessToken = await createNewAccessTokenWithrefreshtoken(refreshToken);
+  const newAccessToken = await createNewAccessTokenWithRefreshToken(refreshToken);
 
   return {
     accessToken: newAccessToken,

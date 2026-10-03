@@ -15,9 +15,7 @@ router.get("/by-category/:categoryId", subcategory_controller_1.subcategoryContr
 // ============================================
 // 🔐 ADMIN ROUTES
 // ============================================
-router.post("/create", 
-//   validateRequest(createSubcategoryZodSchema),
-subcategory_controller_1.subcategoryController.createSubcategory);
+router.post("/create", (0, validationRequest_1.validateRequest)(subcategory_validation_1.createSubcategoryZodSchema), subcategory_controller_1.subcategoryController.createSubcategory);
 router.patch("/:id", (0, validationRequest_1.validateRequest)(subcategory_validation_1.updateSubcategoryZodSchema), subcategory_controller_1.subcategoryController.updateSubcategory);
 router.delete("/:id", subcategory_controller_1.subcategoryController.deleteSubcategory);
 // ============================================

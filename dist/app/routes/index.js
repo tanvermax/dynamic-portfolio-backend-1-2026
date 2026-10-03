@@ -12,6 +12,7 @@ const rfq_route_1 = require("../modules/rfq/rfq.route");
 const contact_route_1 = require("../modules/contact/contact.route");
 const category_route_1 = require("../modules/category/category.route");
 const subcategory_route_1 = require("../modules/subcategory/subcategory.route");
+const order_route_1 = require("../modules/order/order.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -32,6 +33,10 @@ const moduleRoutes = [
     { path: "/contact", route: contact_route_1.ContactRoutes },
     { path: "/categories", route: category_route_1.CategoryRoutes }, // 🔥 NEW
     { path: "/subcategories", route: subcategory_route_1.SubcategoryRoutes }, // 🔥 NEW
+    {
+        path: "/order",
+        route: order_route_1.OrderRoutes,
+    },
 ];
 moduleRoutes.forEach((route) => {
     {

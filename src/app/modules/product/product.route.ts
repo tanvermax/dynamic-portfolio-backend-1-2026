@@ -22,7 +22,7 @@ router.get("/", productController.getAllProducts);
 // ============================================
 router.post(
   "/create",
-  cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  // cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
   multerUpload.array("files", 5),   // 🔥 আপনার existing multerUpload
   validateRequest(createProductZodSchema),
   productController.createProduct
@@ -30,7 +30,7 @@ router.post(
 
 router.patch(
   "/:id",
-  cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  // cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
   multerUpload.array("files", 5),   // 🔥 Existing middleware
   validateRequest(updateProductZodSchema),
   productController.updateProduct

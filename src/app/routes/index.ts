@@ -9,6 +9,7 @@ import { RFQRoutes } from "../modules/rfq/rfq.route";
 import { ContactRoutes } from "../modules/contact/contact.route";
 import { CategoryRoutes } from "../modules/category/category.route";
 import { SubcategoryRoutes } from "../modules/subcategory/subcategory.route";
+import { OrderRoutes } from "../modules/order/order.route";
 
 export const router = Router();
 
@@ -31,7 +32,10 @@ const moduleRoutes = [
   { path: "/contact", route: ContactRoutes },
 { path: "/categories", route: CategoryRoutes },        // 🔥 NEW
   { path: "/subcategories", route: SubcategoryRoutes },  // 🔥 NEW
-
+{
+  path: "/order",
+  route: OrderRoutes,
+},
 
 ];
 

@@ -20,7 +20,7 @@ exports.createProductZodSchema = zod_1.default.object({
     moq: zod_1.default.number().min(1).default(1),
     taxRate: zod_1.default.number().min(0).max(100).optional(),
     isNegotiable: zod_1.default.boolean().default(false),
-    stock: zod_1.default.number().min(0).default(0),
+    stock: zod_1.default.number().min(0).default(50),
     isInStock: zod_1.default.boolean().default(true),
     leadTime: zod_1.default.number().optional(),
     images: zod_1.default.array(zod_1.default.string()).default([]),
@@ -49,4 +49,9 @@ exports.createProductZodSchema = zod_1.default.object({
     isActive: zod_1.default.boolean().default(true),
     isFeatured: zod_1.default.boolean().default(false),
 });
-exports.updateProductZodSchema = exports.createProductZodSchema.partial();
+// src/modules/product/product.validation.ts
+exports.updateProductZodSchema = exports.createProductZodSchema
+    .partial()
+    .extend({
+    existingImages: zod_1.default.string().optional(), // 🔥 ADD THIS
+});

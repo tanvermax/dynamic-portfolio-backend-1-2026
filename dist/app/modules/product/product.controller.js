@@ -35,6 +35,7 @@ const createProduct = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 
     }
     // 🔥 Payload
     const payload = Object.assign(Object.assign({}, req.body), { images: [...existingImages, ...imageUrls] });
+    console.log("payload", payload);
     const result = yield product_service_1.productService.createProduct(payload);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: http_status_codes_1.default.CREATED,
@@ -68,22 +69,44 @@ const getSingleProduct = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(vo
         data: result,
     });
 }));
-// ✏️ Update Product
+// src/modules/product/product.controller.ts
 const updateProduct = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { id } = req.params;
     const files = req.files;
     const newImageUrls = files ? files.map((file) => file.path) : [];
-    // 🔥 Frontend থেকে existingImages
+    // 🔥 DB থেকে পুরনো product আনুন
+    const existingProduct = yield product_service_1.productService.getSingleProductById(id);
+    if (!existingProduct) {
+        return (0, sendresponse_1.sendResponse)(res, {
+            statusCode: http_status_codes_1.default.NOT_FOUND,
+            success: false,
+            message: "Product not found",
+            data: null,
+        });
+    }
+    // 🔥 existingImages parse করুন
     let existingImages = [];
     if (req.body.existingImages) {
         try {
-            existingImages = JSON.parse(req.body.existingImages);
+            const parsed = JSON.parse(req.body.existingImages);
+            existingImages = Array.isArray(parsed) ? parsed : [];
+            console.log("✅ existingImages from frontend:", existingImages);
         }
-        catch (_a) {
-            existingImages = [];
+        catch (e) {
+            console.error("❌ Failed to parse existingImages:", e);
+            existingImages = existingProduct.images || [];
         }
     }
-    const payload = Object.assign(Object.assign({}, req.body), { images: [...existingImages, ...newImageUrls] });
+    else {
+        // 🔥 🔥 KEY FIX: না আসলে DB থেকে আনুন
+        existingImages = existingProduct.images || [];
+        console.log("⚠️ existingImages missing — using DB images:", existingImages);
+    }
+    // 🔥 Final images
+    const finalImages = [...existingImages, ...newImageUrls];
+    const payload = Object.assign(Object.assign({}, req.body), { images: finalImages });
+    // 🔥 existingImages cleanup
+    delete payload.existingImages;
     const result = yield product_service_1.productService.updateProduct(id, payload);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: http_status_codes_1.default.OK,

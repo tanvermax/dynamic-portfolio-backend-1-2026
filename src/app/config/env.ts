@@ -7,7 +7,11 @@ interface EnvConfig {
   DB_URL: string;
   NODE_ENV: "development" | "production";
   JWT_ACCES_SECRET: string;
+  JWT_ACCESS_SECRET:string;
+  JWT_ACCESS_EXPIRE:string;
+  JWT_REFRESH_SECRET:string;
   JWT_ACCES_EXPIRE: string;
+  JWT_REFRESH_EXPIRE:string;
   BCRYPT_SALT_ROUNDE: string;
   CLOUDINARY: {
     CLOUDINARY_CLOUD_NAME: string;
@@ -60,6 +64,10 @@ const loadEnvVariables = (): EnvConfig => {
     "SMTP_USER",
     "SMTP_FORM",
     "ADMIN_EMAIL",
+    "JWT_ACCESS_SECRET",
+    "JWT_ACCESS_EXPIRE",
+"JWT_REFRESH_SECRET",
+"JWT_REFRESH_EXPIRE"
   ];
 
   requiredEnvVariable.forEach((key) => {
@@ -75,6 +83,11 @@ const loadEnvVariables = (): EnvConfig => {
     NODE_ENV: process.env.NODE_ENV as "development",
     BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE as string,
     JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
+    JWT_ACCESS_SECRET: process.env.JWT_ACCES_EXPIRE as string,
+    JWT_ACCESS_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
+    JWT_REFRESH_SECRET: process.env.JWT_ACCES_EXPIRE as string,
+    JWT_REFRESH_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
+
     JWT_ACCES_SECRET: process.env.JWT_ACCES_SECRET as string,
     CLOUDINARY: {
       CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY as string,

@@ -17,9 +17,13 @@ router.get("/", product_controller_1.productController.getAllProducts);
 // ============================================
 // 🔐 ADMIN ROUTES
 // ============================================
-router.post("/create", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), multer_config_1.multerUpload.array("files", 5), // 🔥 আপনার existing multerUpload
+router.post("/create", 
+// cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+multer_config_1.multerUpload.array("files", 5), // 🔥 আপনার existing multerUpload
 (0, validationRequest_1.validateRequest)(product_validation_1.createProductZodSchema), product_controller_1.productController.createProduct);
-router.patch("/:id", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), multer_config_1.multerUpload.array("files", 5), // 🔥 Existing middleware
+router.patch("/:id", 
+// cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+multer_config_1.multerUpload.array("files", 5), // 🔥 Existing middleware
 (0, validationRequest_1.validateRequest)(product_validation_1.updateProductZodSchema), product_controller_1.productController.updateProduct);
 router.delete("/:id", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), product_controller_1.productController.deleteProduct);
 // ============================================
