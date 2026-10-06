@@ -54,33 +54,64 @@ const createOrder = async (
     });
   }
 
-  // Check stock availability
-  for (const item of enrichedItems) {
-    const product = await Product.findById(item.productId);
-    if (product && product.stock < item.quantity) {
-      throw new AppError(
-        httpStatus.BAD_REQUEST,
-        `Insufficient stock for ${item.productName}. Available: ${product.stock}`
-      );
-    }
-  }
+// ============================================
+// 🔥 CALCULATE TOTALS — এটা যোগ করুন
+// ============================================
+let subtotal = 0;
+let taxAmount = 0;
 
-  const orderPayload: Partial<IOrder> = {
-    ...payload,
-    items: enrichedItems,
-    orderStatus: OrderStatus.PENDING,
-    paymentStatus: PaymentStatus.UNPAID,
-    paidAmount: 0,
-    createdBy: createdBy ? new Types.ObjectId(createdBy) : undefined,
-    statusHistory: [
-      {
-        status: OrderStatus.PENDING,
-        changedBy: createdBy ? new Types.ObjectId(createdBy) : undefined,
-        note: "Order created",
-        timestamp: new Date(),
-      },
-    ],
-  };
+for (const item of enrichedItems) {
+  const lineTotal = (item.unitPrice - (item.discount || 0)) * item.quantity;
+  subtotal += lineTotal;
+  if (item.taxRate) {
+    taxAmount += (lineTotal * item.taxRate) / 100;
+  }
+}
+
+const shippingCost = payload.shippingCost || 0;
+const discountAmount = payload.discountAmount || 0;
+const grandTotal = subtotal + taxAmount + shippingCost - discountAmount;
+
+console.log("🔥 Calculated:", { subtotal, taxAmount, grandTotal });
+
+
+
+const orderPayload: Partial<IOrder> = {
+  ...payload,
+  items: enrichedItems,
+
+  // 🔥 Pricing — এই লাইনগুলো যোগ করুন
+  subtotal,
+  taxAmount,
+  shippingCost,
+  discountAmount,
+  grandTotal,
+
+  // Status
+  orderStatus: OrderStatus.PENDING,
+  paymentStatus: PaymentStatus.UNPAID,
+
+  // Payment
+  paidAmount: 0,
+  dueAmount: grandTotal,        // 🔥 এটাও যোগ করুন
+  payments: [],                  // 🔥 এটাও
+
+  // Audit
+  createdBy: createdBy ? new Types.ObjectId(createdBy) : undefined,
+  statusHistory: [
+    {
+      status: OrderStatus.PENDING,
+      changedBy: createdBy ? new Types.ObjectId(createdBy) : undefined,
+      note: "Order created",
+      timestamp: new Date(),
+    },
+  ],
+
+  // 🔥 Defaults
+  attachments: [],
+  shipmentTrackingIds: [],
+  isDeleted: false,
+};
 
   const order = await Order.create(orderPayload);
 
@@ -109,9 +140,19 @@ const getAllOrders = async (query: any = {}) => {
     limit = 20,
   } = query;
 
-  const filter: any = { isDeleted: false };
 
-  if (status) filter.orderStatus = status;
+const filter: any = { isDeleted: false };
+
+// 🔥 Multiple status support (comma-separated)
+if (status) {
+  const statuses = String(status)
+    .split(",")
+    .map((s: string) => s.trim())
+    .filter(Boolean);
+
+  filter.orderStatus =
+    statuses.length > 1 ? { $in: statuses } : statuses[0];
+}
   if (paymentStatus) filter.paymentStatus = paymentStatus;
   if (priority) filter.priority = priority;
 

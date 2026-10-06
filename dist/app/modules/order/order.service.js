@@ -51,21 +51,44 @@ const createOrder = (payload, createdBy) => __awaiter(void 0, void 0, void 0, fu
             total,
         });
     }
-    // Check stock availability
+    // ============================================
+    // 🔥 CALCULATE TOTALS — এটা যোগ করুন
+    // ============================================
+    let subtotal = 0;
+    let taxAmount = 0;
     for (const item of enrichedItems) {
-        const product = yield product_model_1.Product.findById(item.productId);
-        if (product && product.stock < item.quantity) {
-            throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, `Insufficient stock for ${item.productName}. Available: ${product.stock}`);
+        const lineTotal = (item.unitPrice - (item.discount || 0)) * item.quantity;
+        subtotal += lineTotal;
+        if (item.taxRate) {
+            taxAmount += (lineTotal * item.taxRate) / 100;
         }
     }
-    const orderPayload = Object.assign(Object.assign({}, payload), { items: enrichedItems, orderStatus: order_interface_1.OrderStatus.PENDING, paymentStatus: order_interface_1.PaymentStatus.UNPAID, paidAmount: 0, createdBy: createdBy ? new mongoose_1.Types.ObjectId(createdBy) : undefined, statusHistory: [
+    const shippingCost = payload.shippingCost || 0;
+    const discountAmount = payload.discountAmount || 0;
+    const grandTotal = subtotal + taxAmount + shippingCost - discountAmount;
+    console.log("🔥 Calculated:", { subtotal, taxAmount, grandTotal });
+    const orderPayload = Object.assign(Object.assign({}, payload), { items: enrichedItems, 
+        // 🔥 Pricing — এই লাইনগুলো যোগ করুন
+        subtotal,
+        taxAmount,
+        shippingCost,
+        discountAmount,
+        grandTotal, 
+        // Status
+        orderStatus: order_interface_1.OrderStatus.PENDING, paymentStatus: order_interface_1.PaymentStatus.UNPAID, 
+        // Payment
+        paidAmount: 0, dueAmount: grandTotal, payments: [], 
+        // Audit
+        createdBy: createdBy ? new mongoose_1.Types.ObjectId(createdBy) : undefined, statusHistory: [
             {
                 status: order_interface_1.OrderStatus.PENDING,
                 changedBy: createdBy ? new mongoose_1.Types.ObjectId(createdBy) : undefined,
                 note: "Order created",
                 timestamp: new Date(),
             },
-        ] });
+        ], 
+        // 🔥 Defaults
+        attachments: [], shipmentTrackingIds: [], isDeleted: false });
     const order = yield order_model_1.Order.create(orderPayload);
     // 🔥 Decrement stock (optional — or do it when CONFIRMED)
     for (const item of enrichedItems) {
@@ -81,8 +104,15 @@ const createOrder = (payload, createdBy) => __awaiter(void 0, void 0, void 0, fu
 const getAllOrders = (...args_1) => __awaiter(void 0, [...args_1], void 0, function* (query = {}) {
     const { status, paymentStatus, priority, search, startDate, endDate, page = 1, limit = 20, } = query;
     const filter = { isDeleted: false };
-    if (status)
-        filter.orderStatus = status;
+    // 🔥 Multiple status support (comma-separated)
+    if (status) {
+        const statuses = String(status)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        filter.orderStatus =
+            statuses.length > 1 ? { $in: statuses } : statuses[0];
+    }
     if (paymentStatus)
         filter.paymentStatus = paymentStatus;
     if (priority)

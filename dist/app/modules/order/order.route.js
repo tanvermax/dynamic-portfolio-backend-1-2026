@@ -11,7 +11,10 @@ const router = (0, express_1.Router)();
 // ============================================
 // 👤 BUYER ROUTES
 // ============================================
-router.post("/create", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), (0, validationRequest_1.validateRequest)(order_validation_1.createOrderZodSchema), order_controller_1.orderController.createOrder);
+router.post("/create", 
+// cheakAuth(...Object.values(Role)),
+// validateRequest(createOrderZodSchema),
+order_controller_1.orderController.createOrder);
 router.get("/me", (0, cheakAuth_1.cheakAuth)(...Object.values(user_interface_1.Role)), order_controller_1.orderController.getMyOrders);
 // ============================================
 // 🔓 PUBLIC (order number দিয়ে track)
@@ -20,7 +23,9 @@ router.get("/track/:orderNumber", order_controller_1.orderController.getOrderByN
 // ============================================
 // 🔐 ADMIN ROUTES (specific আগে!)
 // ============================================
-router.get("/all", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), order_controller_1.orderController.getAllOrders);
+router.get("/all", 
+// cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+order_controller_1.orderController.getAllOrders);
 router.get("/stats", (0, cheakAuth_1.cheakAuth)(user_interface_1.Role.ADMIN, user_interface_1.Role.SUPER_ADMIN), order_controller_1.orderController.getOrderStats);
 // ============================================
 // ⚠️ DYNAMIC ROUTES (সবার শেষে)

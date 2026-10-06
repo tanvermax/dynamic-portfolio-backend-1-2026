@@ -76,43 +76,49 @@ const loadEnvVariables = (): EnvConfig => {
     }
   });
 
-  return {
-    PORT: Number(process.env.PORT),
-    // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    DB_URL: process.env.DB_URL!,
-    NODE_ENV: process.env.NODE_ENV as "development",
-    BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE as string,
-    JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
-    JWT_ACCESS_SECRET: process.env.JWT_ACCES_EXPIRE as string,
-    JWT_ACCESS_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
-    JWT_REFRESH_SECRET: process.env.JWT_ACCES_EXPIRE as string,
-    JWT_REFRESH_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
+return {
+  PORT: Number(process.env.PORT),
+  DB_URL: process.env.DB_URL!,
+  NODE_ENV: process.env.NODE_ENV as "development",
 
-    JWT_ACCES_SECRET: process.env.JWT_ACCES_SECRET as string,
-    CLOUDINARY: {
-      CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY as string,
-      CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME as string,
-      CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET as string,
-    },
-    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
-    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
-    EXPRESS_SESSION_SECRECT: process.env.EXPRESS_SESSION_SECRECT as string,
-    GOOGLE_CALL_BACK_URL: process.env.GOOGLE_CALL_BACK_URL as string,
-    FRONT_END_URL: process.env.FRONT_END_URL as string,
-    REDIS_HOST: process.env.REDIS_HOST as string,
-    REDIS_PORT: process.env.REDIS_PORT as string,
-    REDIS_USERNAME: process.env.REDIS_USERNAME as string,
-      ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,
+  // 🔥 JWT — Fixed
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET as string,
+  JWT_ACCESS_EXPIRE: process.env.JWT_ACCESS_EXPIRE as string,
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET as string,
+  JWT_REFRESH_EXPIRE: process.env.JWT_REFRESH_EXPIRE as string,
 
-    REDIS_PASSWORD: process.env.REDIS_PASSWORD as string,
-    EMAIL_SENDER: {
-      SMTP_PASS: process.env.SMTP_PASS as string,
-      SMTP_PORT: process.env.SMTP_PORT as string,
-      SMTP_HOST: process.env.SMTP_HOST as string,
-      SMTP_USER: process.env.SMTP_USER as string,
-      SMTP_FORM: process.env.SMTP_FORM as string,
-    },
-  };
+  // 🔥 Legacy (থাকলে রাখুন, দরকার না হলে মুছুন)
+  JWT_ACCES_SECRET: process.env.JWT_ACCES_SECRET as string,
+  JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE as string,
+
+  BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE as string,
+
+  CLOUDINARY: {
+    CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY as string,
+    CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME as string,
+    CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET as string,
+  },
+  GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET as string,
+  GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID as string,
+  EXPRESS_SESSION_SECRECT: process.env.EXPRESS_SESSION_SECRECT as string,
+  GOOGLE_CALL_BACK_URL: process.env.GOOGLE_CALL_BACK_URL as string,
+  FRONT_END_URL: process.env.FRONT_END_URL as string,
+
+  REDIS_HOST: process.env.REDIS_HOST as string,
+  REDIS_PORT: process.env.REDIS_PORT as string,
+  REDIS_USERNAME: process.env.REDIS_USERNAME as string,
+  REDIS_PASSWORD: process.env.REDIS_PASSWORD as string,
+
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL as string,
+
+  EMAIL_SENDER: {
+    SMTP_PASS: process.env.SMTP_PASS as string,
+    SMTP_PORT: process.env.SMTP_PORT as string,
+    SMTP_HOST: process.env.SMTP_HOST as string,
+    SMTP_USER: process.env.SMTP_USER as string,
+    SMTP_FORM: process.env.SMTP_FORM as string,
+  },
+};
 };
 
 export const envVarse = loadEnvVariables();

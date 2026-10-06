@@ -10,6 +10,7 @@ import { ContactRoutes } from "../modules/contact/contact.route";
 import { CategoryRoutes } from "../modules/category/category.route";
 import { SubcategoryRoutes } from "../modules/subcategory/subcategory.route";
 import { OrderRoutes } from "../modules/order/order.route";
+import { ShipmentRoutes } from "../modules/shipment/shipment.route";
 
 export const router = Router();
 
@@ -19,24 +20,19 @@ const moduleRoutes = [
     route: UserRoutes,
   },
   {
-    path: "/auth", route: AuthRoute,
+    path: "/auth",
+    route: AuthRoute,
   },
   { path: "/products", route: ProductRoutes },
   { path: "/tracking", route: TrackingRoutes },
   { path: "/quotations", route: QuotationRoutes },
   { path: "/analytics", route: AnalyticsRoutes },
-   { 
-    path: "/rfq", 
-    route: RFQRoutes 
-  },
+  {path: "/rfq",route: RFQRoutes,},
   { path: "/contact", route: ContactRoutes },
-{ path: "/categories", route: CategoryRoutes },        // 🔥 NEW
-  { path: "/subcategories", route: SubcategoryRoutes },  // 🔥 NEW
-{
-  path: "/order",
-  route: OrderRoutes,
-},
-
+  { path: "/categories", route: CategoryRoutes }, // 🔥 NEW
+  { path: "/subcategories", route: SubcategoryRoutes }, // 🔥 NEW
+  { path: "/order",route: OrderRoutes,},
+  { path: "/shipment", route: ShipmentRoutes },
 ];
 
 moduleRoutes.forEach((route) => {

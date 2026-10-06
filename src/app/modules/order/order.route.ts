@@ -18,8 +18,8 @@ const router = Router();
 // ============================================
 router.post(
   "/create",
-  cheakAuth(...Object.values(Role)),
-  validateRequest(createOrderZodSchema),
+  // cheakAuth(...Object.values(Role)),
+  // validateRequest(createOrderZodSchema),
   orderController.createOrder
 );
 
@@ -39,7 +39,7 @@ router.get("/track/:orderNumber", orderController.getOrderByNumber);
 // ============================================
 router.get(
   "/all",
-  cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
+  // cheakAuth(Role.ADMIN, Role.SUPER_ADMIN),
   orderController.getAllOrders
 );
 

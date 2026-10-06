@@ -22,6 +22,7 @@ const order_service_1 = require("./order.service");
 // ============================================
 const createOrder = (0, catchAsync_1.catchAsync)((req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const user = req.user;
+    console.log("req.body", req.body);
     const result = yield order_service_1.orderService.createOrder(Object.assign(Object.assign({}, req.body), { userId: user === null || user === void 0 ? void 0 : user.userId }), user === null || user === void 0 ? void 0 : user.userId);
     (0, sendresponse_1.sendResponse)(res, {
         statusCode: http_status_codes_1.default.CREATED,

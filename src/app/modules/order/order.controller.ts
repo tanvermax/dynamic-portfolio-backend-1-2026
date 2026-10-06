@@ -10,6 +10,8 @@ import { orderService } from "./order.service";
 // ============================================
 const createOrder = catchAsync(async (req: Request, res: Response) => {
   const user = req.user as JwtPayload & { name?: string };
+
+  console.log("req.body",req.body);
   const result = await orderService.createOrder(
     { ...req.body, userId: user?.userId },
     user?.userId

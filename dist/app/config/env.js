@@ -44,16 +44,17 @@ const loadEnvVariables = () => {
     });
     return {
         PORT: Number(process.env.PORT),
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         DB_URL: process.env.DB_URL,
         NODE_ENV: process.env.NODE_ENV,
-        BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE,
-        JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE,
-        JWT_ACCESS_SECRET: process.env.JWT_ACCES_EXPIRE,
-        JWT_ACCESS_EXPIRE: process.env.JWT_ACCES_EXPIRE,
-        JWT_REFRESH_SECRET: process.env.JWT_ACCES_EXPIRE,
-        JWT_REFRESH_EXPIRE: process.env.JWT_ACCES_EXPIRE,
+        // 🔥 JWT — Fixed
+        JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET,
+        JWT_ACCESS_EXPIRE: process.env.JWT_ACCESS_EXPIRE,
+        JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
+        JWT_REFRESH_EXPIRE: process.env.JWT_REFRESH_EXPIRE,
+        // 🔥 Legacy (থাকলে রাখুন, দরকার না হলে মুছুন)
         JWT_ACCES_SECRET: process.env.JWT_ACCES_SECRET,
+        JWT_ACCES_EXPIRE: process.env.JWT_ACCES_EXPIRE,
+        BCRYPT_SALT_ROUNDE: process.env.BCRYPT_SALT_ROUNDE,
         CLOUDINARY: {
             CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY,
             CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME,
@@ -67,8 +68,8 @@ const loadEnvVariables = () => {
         REDIS_HOST: process.env.REDIS_HOST,
         REDIS_PORT: process.env.REDIS_PORT,
         REDIS_USERNAME: process.env.REDIS_USERNAME,
-        ADMIN_EMAIL: process.env.ADMIN_EMAIL,
         REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+        ADMIN_EMAIL: process.env.ADMIN_EMAIL,
         EMAIL_SENDER: {
             SMTP_PASS: process.env.SMTP_PASS,
             SMTP_PORT: process.env.SMTP_PORT,
