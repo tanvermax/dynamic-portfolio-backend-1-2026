@@ -3,6 +3,7 @@ import { Types } from "mongoose";
 export enum ShipmentStatus {
   ORDER_PLACED = "ORDER_PLACED",
   PROCESSING = "PROCESSING",
+  PICKED_UP = "PICKED_UP",
   DISPATCHED = "DISPATCHED",
   IN_TRANSIT = "IN_TRANSIT",
   OUT_FOR_DELIVERY = "OUT_FOR_DELIVERY",

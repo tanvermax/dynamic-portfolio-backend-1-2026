@@ -14,6 +14,7 @@ const category_route_1 = require("../modules/category/category.route");
 const subcategory_route_1 = require("../modules/subcategory/subcategory.route");
 const order_route_1 = require("../modules/order/order.route");
 const shipment_route_1 = require("../modules/shipment/shipment.route");
+const reports_route_1 = require("../modules/reports/reports.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     {
@@ -34,6 +35,7 @@ const moduleRoutes = [
     { path: "/subcategories", route: subcategory_route_1.SubcategoryRoutes }, // 🔥 NEW
     { path: "/order", route: order_route_1.OrderRoutes, },
     { path: "/shipment", route: shipment_route_1.ShipmentRoutes },
+    { path: "/reports", route: reports_route_1.ReportsRoutes },
 ];
 moduleRoutes.forEach((route) => {
     {

@@ -11,6 +11,7 @@ import { CategoryRoutes } from "../modules/category/category.route";
 import { SubcategoryRoutes } from "../modules/subcategory/subcategory.route";
 import { OrderRoutes } from "../modules/order/order.route";
 import { ShipmentRoutes } from "../modules/shipment/shipment.route";
+import { ReportsRoutes } from "../modules/reports/reports.route";
 
 export const router = Router();
 
@@ -33,6 +34,8 @@ const moduleRoutes = [
   { path: "/subcategories", route: SubcategoryRoutes }, // 🔥 NEW
   { path: "/order",route: OrderRoutes,},
   { path: "/shipment", route: ShipmentRoutes },
+  { path: "/reports", route: ReportsRoutes },
+
 ];
 
 moduleRoutes.forEach((route) => {
