@@ -1,56 +1,101 @@
-import { model, Schema } from "mongoose";
-import { IAuthProvider, IsActive, IUser, Role } from "./user.interface";
+import { Schema, model, models } from "mongoose";
+import bcryptjs from "bcryptjs";
+import {
+  IUser,
+  UserModel,
+  Role,
+  IsActive,
+  IAuthProvider,
+} from "./user.interface";
 
-const authproviderschema = new Schema<IAuthProvider>(
+const authProviderSchema = new Schema<IAuthProvider>(
   {
-    provider: { type: String, required: true },
+    provider: {
+      type: String,
+      enum: ["google", "credentials"],
+      required: true,
+    },
     providerId: { type: String, required: true },
   },
-  {
-    versionKey: false,
-    _id: false,
-  }
+  { _id: false }
 );
 
-const shippingAddressSchema = new Schema(
+const userSchema = new Schema<IUser, UserModel>(
   {
-    label: { type: String, default: "Main Site" },
-    address: { type: String, required: true },
-    city: { type: String, required: true },
-    zone: { type: String },
-    isDefault: { type: Boolean, default: false },
-  },
-  { _id: true }
-);
-
-const useSchema = new Schema<IUser>(
-  {
-    name: { type: String, required: true },
-    email: { type: String, required: true, unique: true, index: true },
-    password: { type: String, select: false, required: true },
+    name: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: {
+      type: String,
+      select: false,
+      minlength: 6,
+    },
+    phone: { type: String },
+    address: { type: String },
+    picture: { type: String, default: null },
     role: {
       type: String,
       enum: Object.values(Role),
       default: Role.USER,
     },
-    phone: { type: Number, index: true },
-    picture: { type: String, default: null },
-    address: { type: String },
-    companyName: { type: String },
-    binOrTaxId: { type: String },
-    shippingAddresses: [shippingAddressSchema],
-    isDeleted: { type: Boolean, default: false },
     isActive: {
       type: String,
       enum: Object.values(IsActive),
       default: IsActive.ACTIVE,
     },
     isVerified: { type: Boolean, default: false },
-    auths: [authproviderschema],
+    isDeleted: { type: Boolean, default: false },
+    auths: { type: [authProviderSchema], default: [] },
   },
   {
     timestamps: true,
+    versionKey: false,
   }
 );
 
-export const User = model<IUser>("User", useSchema);
+// ---------- Password hash (pre-save) ----------
+userSchema.pre("save", async function (next) {
+  const user = this as IUser;
+
+  if (!user.password ) {
+    return next();
+  }
+
+  user.password = await bcryptjs.hash(user.password, 10);
+  next();
+});
+
+// ---------- Static: email দিয়ে খোঁজা ----------
+userSchema.statics.isUserExistsByEmail = async function (
+  email: string
+): Promise<IUser | null> {
+  return await this.findOne({ email }).select("+password");
+};
+
+// ---------- Static: password মেলানো ----------
+userSchema.statics.isPasswordMatched = async function (
+  plainPassword: string,
+  hashedPassword: string
+): Promise<boolean> {
+  return await bcryptjs.compare(plainPassword, hashedPassword);
+};
+
+// ---------- Query middleware: deleted user hide করো ----------
+userSchema.pre("find", function (next) {
+  this.find({ isDeleted: { $ne: true } });
+  next();
+});
+
+userSchema.pre("findOne", function (next) {
+  this.findOne({ isDeleted: { $ne: true } });
+  next();
+});
+
+// ✅ OverwriteModelError fix
+export const User =
+  (models.User as UserModel) || model<IUser, UserModel>("User", userSchema);

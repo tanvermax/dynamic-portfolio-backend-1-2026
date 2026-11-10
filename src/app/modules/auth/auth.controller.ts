@@ -1,107 +1,68 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import httpStatus from "http-status-codes";
-import { NextFunction, Request, Response } from "express";
-import { catchAsync } from "../../utils/catchAsync";
-import { sendResponse } from "../../utils/sendresponse";
+import { Request, Response, NextFunction } from "express";
+import httpStatus from "http-status";
 import { AuthService } from "./auth.service";
-import AppError from "../../errorHelper/AppError";
-import { createUserToken } from "../../utils/user.token";
-import { setAuthCookie } from "../../utils/setCookies";
 import { envVarse } from "../../config/env";
-import passport from "passport";
 
-const credentialsLogin = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  passport.authenticate("local", async (err: any, user: any, info: any) => {
-    if (err) {
-      return next(new AppError(httpStatus.UNAUTHORIZED, err));
-    }
-
-    if (!user) {
-      return next(new AppError(httpStatus.UNAUTHORIZED, info?.message || "Invalid Credentials"));
-    }
-
-    const userTokens = await createUserToken(user);
-    const userObj = user.toObject ? user.toObject() : user;
-    delete userObj.password;
-
-    console.log("🔍 userObj:", userObj);
-    console.log("🔍 userObj.role:", userObj.role);
-
-    setAuthCookie(res, userTokens);
-
-    sendResponse(res, {
+const register = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await AuthService.registerUser(req.body);
+    res.status(httpStatus.CREATED).json({
       success: true,
-      statusCode: httpStatus.OK,
-      message: "User Logged In Successfully",
-      data: {
-        accessToken: userTokens.accessToken,
-        refreshToken: userTokens.refreshToken,
-        user: userObj,
-      },
+      message: "Admin registered successfully",
+      data: result,
     });
-  })(req, res, next);
-});
-
-const logout = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  res.clearCookie("accessToken", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path: "/",
-  });
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
-    path: "/",
-  });
-
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: "User Logged Out Successfully",
-    data: null,
-  });
-});
-
-const googlCallbackConmtroll = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  let redirectTo = req.query.state ? (req.query.state as string) : "";
-  if (redirectTo.startsWith("/")) {
-    redirectTo = redirectTo.slice(1);
+  } catch (err) {
+    next(err);
   }
-
-  const user = req.user;
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND, "User not found");
-  }
-
-  const tokenInfo = await createUserToken(user);
-  setAuthCookie(res, tokenInfo);
-
-  res.redirect(`${envVarse.FRONT_END_URL}/${redirectTo}`);
-});
-
-const getNewAccessToken = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const refreshToken = req.cookies.refreshToken;
-  if (!refreshToken) {
-    throw new AppError(httpStatus.BAD_REQUEST, "No refresh token received from cookies");
-  }
-
-  const tokenInfo = await AuthService.getNewAccessToken(refreshToken as string);
-  setAuthCookie(res, tokenInfo);
-
-  sendResponse(res, {
-    success: true,
-    statusCode: httpStatus.OK,
-    message: "New Access Token Retrieved Successfully",
-    data: tokenInfo,
-  });
-});
-
-export const AuthController = {
-  credentialsLogin,
-  logout,
-  googlCallbackConmtroll,
-  getNewAccessToken,
 };
+
+const login = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { email, password } = req.body;
+    const { token, user } = await AuthService.loginUser(email, password);
+
+    // httpOnly cookie set
+    res.cookie("token", token, {
+      httpOnly: true,
+      secure: envVarse.NODE_ENV === "production",
+      sameSite: envVarse.NODE_ENV === "production" ? "none" : "lax",
+      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    });
+
+    res.status(httpStatus.OK).json({
+      success: true,
+      message: "Login successful",
+      data: user,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const logout = async (_req: Request, res: Response) => {
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: envVarse.NODE_ENV === "production",
+    sameSite: envVarse.NODE_ENV === "production" ? "none" : "lax",
+  });
+  res.status(httpStatus.OK).json({
+    success: true,
+    message: "Logged out successfully",
+  });
+};
+
+const me = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // authMiddleware থেকে req.user আসবে
+    const userId = (req as any).user?.id;
+    const user = await AuthService.getMe(userId);
+    res.status(httpStatus.OK).json({
+      success: true,
+      data: user,
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const AuthController = { register, login, logout, me };

@@ -15,7 +15,8 @@ app.use(express.urlencoded({ extended: true }));
 const allowedOrigins = [
   "http://localhost:5000",
   "http://localhost:3000",
-  "https://solvexsupply.com"
+  "http://localhost:5173"
+
 ];
 
 
@@ -72,7 +73,7 @@ app.use("/api/v1", router);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
-    message: "Welcome to SOLVEX Database version 1 backend system",
+    message: "Welcome to nockhotro Database version 1 backend system",
   });
 });
 

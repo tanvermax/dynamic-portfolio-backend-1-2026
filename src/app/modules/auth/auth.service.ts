@@ -1,47 +1,91 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import httpStatus from "http-status-codes";
-import AppError from "../../errorHelper/AppError";
-import { IUser } from "../user/user.interface";
-import { User } from "../user/user.model";
-import bcryptjs from "bcryptjs";
-import { createNewAccessTokenWithRefreshToken } from "../../utils/user.token";
+import httpStatus from "http-status";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import { User } from "./auth.model";
+import { envVarse } from "../../config/env";
 
-const credentialsLogin = async (payload: Partial<IUser>) => {
-  const { email, password } = payload;
-  const isUserExist = await User.findOne({ email }).select("+password");
+// Register — শুধু প্রথম user কে allow করবে
+const registerUser = async (payload: {
+  name: string;
+  email: string;
+  password: string;
+}) => {
+  const userCount = await User.countDocuments();
 
-  if (!isUserExist) {
-    throw new AppError(httpStatus.BAD_REQUEST, "User does not exist");
+  // if (userCount > 0) {
+  //   throw Object.assign(new Error("Admin already exists. Please login."), {
+  //     statusCode: httpStatus.FORBIDDEN,
+  //   });
+  // }
+
+  const { name, email, password } = payload;
+
+  if (!name || !email || !password) {
+    throw Object.assign(new Error("All fields are required"), {
+      statusCode: httpStatus.BAD_REQUEST,
+    });
   }
 
-  if (!isUserExist.password) {
-    throw new AppError(httpStatus.BAD_REQUEST, "User password not found");
-  }
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-  const isPasswordMatch = await bcryptjs.compare(
-    password as string,
-    isUserExist.password
-  );
+  const user = await User.create({
+    name,
+    email,
+    password: hashedPassword,
+    role: "admin",
+  });
 
-  if (!isPasswordMatch) {
-    throw new AppError(httpStatus.BAD_REQUEST, "Invalid password");
-  }
-
-  const userObj = isUserExist.toObject();
-  delete userObj.password;
-
-  return userObj;
+  // password বাদ দিয়ে return
+  const { password: _pw, ...safeUser } = user.toObject();
+  return safeUser;
 };
 
-const getNewAccessToken = async (refreshToken: string) => {
-  const newAccessToken = await createNewAccessTokenWithRefreshToken(refreshToken);
+// Login
+const loginUser = async (email: string, password: string) => {
+  if (!email || !password) {
+    throw Object.assign(new Error("Email and password are required"), {
+      statusCode: httpStatus.BAD_REQUEST,
+    });
+  }
 
-  return {
-    accessToken: newAccessToken,
-  };
+  const user = await User.findOne({ email });
+  if (!user) {
+    throw Object.assign(new Error("Invalid email or password"), {
+      statusCode: httpStatus.UNAUTHORIZED,
+    });
+  }
+
+  const match = await bcrypt.compare(password, user.password);
+  if (!match) {
+    throw Object.assign(new Error("Invalid email or password"), {
+      statusCode: httpStatus.UNAUTHORIZED,
+    });
+  }
+
+  // JWT তৈরি
+  const token = jwt.sign(
+    { id: user._id, email: user.email, role: user.role },
+    envVarse.JWT_ACCESS_SECRET!,
+    { expiresIn: "7d" },
+  );
+
+  const { password: _pw, ...safeUser } = user.toObject();
+  return { token, user: safeUser };
+};
+
+// current user
+const getMe = async (userId: string) => {
+  const user = await User.findById(userId).select("-password");
+  if (!user) {
+    throw Object.assign(new Error("User not found"), {
+      statusCode: httpStatus.NOT_FOUND,
+    });
+  }
+  return user;
 };
 
 export const AuthService = {
-  credentialsLogin,
-  getNewAccessToken,
+  registerUser,
+  loginUser,
+  getMe,
 };
