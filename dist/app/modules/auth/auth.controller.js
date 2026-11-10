@@ -13,93 +13,67 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-const http_status_codes_1 = __importDefault(require("http-status-codes"));
-const catchAsync_1 = require("../../utils/catchAsync");
-const sendresponse_1 = require("../../utils/sendresponse");
+const http_status_1 = __importDefault(require("http-status"));
 const auth_service_1 = require("./auth.service");
-const AppError_1 = __importDefault(require("../../errorHelper/AppError"));
-const user_token_1 = require("../../utils/user.token");
-const setCookies_1 = require("../../utils/setCookies");
 const env_1 = require("../../config/env");
-const passport_1 = __importDefault(require("passport"));
-const credentialsLogin = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    passport_1.default.authenticate("local", (err, user, info) => __awaiter(void 0, void 0, void 0, function* () {
-        if (err) {
-            return next(new AppError_1.default(http_status_codes_1.default.UNAUTHORIZED, err));
-        }
-        if (!user) {
-            return next(new AppError_1.default(http_status_codes_1.default.UNAUTHORIZED, (info === null || info === void 0 ? void 0 : info.message) || "Invalid Credentials"));
-        }
-        const userTokens = yield (0, user_token_1.createUserToken)(user);
-        const userObj = user.toObject ? user.toObject() : user;
-        delete userObj.password;
-        console.log("🔍 userObj:", userObj);
-        console.log("🔍 userObj.role:", userObj.role);
-        (0, setCookies_1.setAuthCookie)(res, userTokens);
-        (0, sendresponse_1.sendResponse)(res, {
+const register = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const result = yield auth_service_1.AuthService.registerUser(req.body);
+        res.status(http_status_1.default.CREATED).json({
             success: true,
-            statusCode: http_status_codes_1.default.OK,
-            message: "User Logged In Successfully",
-            data: {
-                accessToken: userTokens.accessToken,
-                refreshToken: userTokens.refreshToken,
-                user: userObj,
-            },
+            message: "Admin registered successfully",
+            data: result,
         });
-    }))(req, res, next);
-}));
-const logout = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    res.clearCookie("accessToken", {
+    }
+    catch (err) {
+        next(err);
+    }
+});
+const login = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const { email, password } = req.body;
+        const { token, user } = yield auth_service_1.AuthService.loginUser(email, password);
+        // httpOnly cookie set
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: env_1.envVarse.NODE_ENV === "production",
+            sameSite: env_1.envVarse.NODE_ENV === "production" ? "none" : "lax",
+            maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+        });
+        res.status(http_status_1.default.OK).json({
+            success: true,
+            message: "Login successful",
+            data: user,
+        });
+    }
+    catch (err) {
+        next(err);
+    }
+});
+const logout = (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    res.clearCookie("token", {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        path: "/",
+        secure: env_1.envVarse.NODE_ENV === "production",
+        sameSite: env_1.envVarse.NODE_ENV === "production" ? "none" : "lax",
     });
-    res.clearCookie("refreshToken", {
-        httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        path: "/",
-    });
-    (0, sendresponse_1.sendResponse)(res, {
+    res.status(http_status_1.default.OK).json({
         success: true,
-        statusCode: http_status_codes_1.default.OK,
-        message: "User Logged Out Successfully",
-        data: null,
+        message: "Logged out successfully",
     });
-}));
-const googlCallbackConmtroll = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    let redirectTo = req.query.state ? req.query.state : "";
-    if (redirectTo.startsWith("/")) {
-        redirectTo = redirectTo.slice(1);
+});
+const me = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    try {
+        // authMiddleware থেকে req.user আসবে
+        const userId = (_a = req.user) === null || _a === void 0 ? void 0 : _a.id;
+        const user = yield auth_service_1.AuthService.getMe(userId);
+        res.status(http_status_1.default.OK).json({
+            success: true,
+            data: user,
+        });
     }
-    const user = req.user;
-    if (!user) {
-        throw new AppError_1.default(http_status_codes_1.default.NOT_FOUND, "User not found");
+    catch (err) {
+        next(err);
     }
-    const tokenInfo = yield (0, user_token_1.createUserToken)(user);
-    (0, setCookies_1.setAuthCookie)(res, tokenInfo);
-    res.redirect(`${env_1.envVarse.FRONT_END_URL}/${redirectTo}`);
-}));
-const getNewAccessToken = (0, catchAsync_1.catchAsync)((req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
-    const refreshToken = req.cookies.refreshToken;
-    if (!refreshToken) {
-        throw new AppError_1.default(http_status_codes_1.default.BAD_REQUEST, "No refresh token received from cookies");
-    }
-    const tokenInfo = yield auth_service_1.AuthService.getNewAccessToken(refreshToken);
-    (0, setCookies_1.setAuthCookie)(res, tokenInfo);
-    (0, sendresponse_1.sendResponse)(res, {
-        success: true,
-        statusCode: http_status_codes_1.default.OK,
-        message: "New Access Token Retrieved Successfully",
-        data: tokenInfo,
-    });
-}));
-exports.AuthController = {
-    credentialsLogin,
-    logout,
-    googlCallbackConmtroll,
-    getNewAccessToken,
-};
+});
+exports.AuthController = { register, login, logout, me };
