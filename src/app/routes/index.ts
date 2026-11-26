@@ -8,6 +8,7 @@ import { ExperienceRoutes } from "../modules/experience/experience.route";
 import { ProjectRoutes } from "../modules/project/project.route";
 import { BlogRoutes } from "../modules/blog/blog.route";
 import { ContactRoutes } from "../modules/contact/contact.route";
+import { MessageRoutes } from "../modules/message/message.route";
 
 export const router = Router();
 
@@ -21,6 +22,7 @@ const moduleRoutes = [
   { path: "/projects", route: ProjectRoutes },
   { path: "/blogs", route: BlogRoutes },
   { path: "/contact", route: ContactRoutes },
+{ path: "/messages", route: MessageRoutes },
 
 ];
 

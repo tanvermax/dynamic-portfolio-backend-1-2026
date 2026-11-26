@@ -15,7 +15,8 @@ app.use(express.urlencoded({ extended: true }));
 const allowedOrigins = [
   "http://localhost:5000",
   "http://localhost:3000",
-  "http://localhost:5173"
+  "http://localhost:5173",
+  "https://dynamic-portfolio-1-final-yeal-2026.vercel.app/"
 
 ];
 

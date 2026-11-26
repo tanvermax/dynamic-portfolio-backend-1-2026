@@ -11,6 +11,7 @@ const experience_route_1 = require("../modules/experience/experience.route");
 const project_route_1 = require("../modules/project/project.route");
 const blog_route_1 = require("../modules/blog/blog.route");
 const contact_route_1 = require("../modules/contact/contact.route");
+const message_route_1 = require("../modules/message/message.route");
 exports.router = (0, express_1.Router)();
 const moduleRoutes = [
     { path: "/auth", route: auth_routs_1.AuthRoutes },
@@ -22,6 +23,7 @@ const moduleRoutes = [
     { path: "/projects", route: project_route_1.ProjectRoutes },
     { path: "/blogs", route: blog_route_1.BlogRoutes },
     { path: "/contact", route: contact_route_1.ContactRoutes },
+    { path: "/messages", route: message_route_1.MessageRoutes },
 ];
 moduleRoutes.forEach((route) => {
     {
