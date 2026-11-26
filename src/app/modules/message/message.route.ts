@@ -8,6 +8,6 @@ const router = express.Router();
 router.post("/", MessageController.createMessage);
 
 // Protected route (শুধু অ্যাডমিন সব মেসেজ দেখতে পারবে)
-router.get("/", authMiddleware, MessageController.getAllMessages);
+router.get("/", MessageController.getAllMessages);
 
 export const MessageRoutes = router;
