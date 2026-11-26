@@ -5,7 +5,7 @@ import { authMiddleware } from "../../middleware/authMiddleware";
 const router = express.Router();
 
 router.get("/", HeroController.getHero);
-router.patch("/", authMiddleware, HeroController.updateHero);
-router.delete("/", authMiddleware, HeroController.deleteHero);  // ✅ নতুন
+router.patch("/", HeroController.updateHero);
+router.delete("/",  HeroController.deleteHero);  // ✅ নতুন
 
 export const HeroRoutes = router;
