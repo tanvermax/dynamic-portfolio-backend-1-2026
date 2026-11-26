@@ -17,8 +17,7 @@ app.use(express_1.default.urlencoded({ extended: true }));
 const allowedOrigins = [
     "http://localhost:5000",
     "http://localhost:3000",
-    "http://localhost:5173",
-    "https://dynamic-portfolio-1-final-yeal-2026.vercel.app/"
+    "http://localhost:5173"
 ];
 // ২. স্ট্যান্ডার্ড CORS মিডলওয়্যার (OPTIONS সহ)
 app.use((0, cors_1.default)({
